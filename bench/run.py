@@ -70,13 +70,18 @@ c.execute("SET preserve_insertion_order = false")
 c.execute("SET enable_progress_bar = false")
 for t in ("customer", "lineitem", "nation", "orders", "region", "supplier"):
     c.execute(f"CREATE VIEW {t} AS SELECT * FROM '{data}/{t}.parquet'")
+def process_peak():  # not getrusage: its number survives exec, so it would include the program that started this one
+    return next(int(line.split()[1]) * 1024 for line in open("/proc/self/status") if line.startswith("VmHWM:"))
+before = process_peak()
 start = time.perf_counter()
 try:
     rows = c.execute(sql).fetchall()
 except duckdb.OutOfMemoryException as e:
     print("out of memory:", str(e).splitlines()[0], file=sys.stderr)
+    print(json.dumps({"process_before": before, "process_peak": process_peak()}))
     sys.exit(3)
-print(json.dumps({"seconds": time.perf_counter() - start, "rows": [[None if v is None else str(v) for v in r] for r in rows]}))
+seconds = time.perf_counter() - start
+print(json.dumps({"seconds": seconds, "process_before": before, "process_peak": process_peak(), "rows": [[None if v is None else str(v) for v in r] for r in rows]}))
 """
 
 
@@ -113,12 +118,13 @@ class Bench:
             else:
                 command = [sys.executable, "-c", DUCKDB, self.args.data, sql, str(threads), f"{limit}B" if limit else "0", temp]
             with tempfile.TemporaryFile("w+") as out, tempfile.TemporaryFile("w+") as err:
-                process = subprocess.Popen(command, stdout=out, stderr=err)
-                _, status, usage = os.wait4(process.pid, 0)
-                process.returncode = os.waitstatus_to_exitcode(status)
+                process = subprocess.run(command, stdout=out, stderr=err)
                 out.seek(0), err.seek(0)
                 output, message = out.read(), err.read().strip()
-        run = {"engine": engine, "query": query, "threads": threads, "limit": limit, "process_peak": usage.ru_maxrss * 1024, "status": "ok"}
+        run = {"engine": engine, "query": query, "threads": threads, "limit": limit, "status": "ok"}
+        if engine == "duckdb" and process.returncode in (0, 3):
+            result = json.loads(output)
+            run.update({k: result[k] for k in ("process_before", "process_peak")})
         if process.returncode == 3:
             return {**run, "status": "out of memory", "message": message.splitlines()[-1]}
         if process.returncode != 0:
@@ -126,9 +132,8 @@ class Bench:
         if engine == "cerberus":
             rows = [line.split("|") for line in output.splitlines()[1:]]
             words = message.splitlines()[-1].replace(",", "").split()
-            run.update(seconds=float(words[2]), threads_used=int(words[4]), tracked_peak=int(words[8]), spilled=int(words[11]))
+            run.update(seconds=float(words[2]), threads_used=int(words[4]), tracked_peak=int(words[8]), spilled=int(words[11]), process_peak=int(words[15]))
         else:
-            result = json.loads(output)
             rows = result["rows"]
             run["seconds"] = result["seconds"]
         if query not in self.expected:

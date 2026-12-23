@@ -8,6 +8,16 @@
 
 namespace {
 
+// The largest resident memory so far. Not from getrusage: that number survives
+// exec, so it includes the program that started this one.
+uint64_t process_peak() {
+  std::ifstream status("/proc/self/status");
+  for (std::string line; std::getline(status, line);) {
+    if (line.starts_with("VmHWM:")) return std::stoull(line.substr(6)) * 1024;
+  }
+  return 0;
+}
+
 int usage() {
   std::cerr << "usage: cerberus [options] [SQL]\n"
                "Runs one query over Parquet files; reads it from standard input if not given.\n"
@@ -87,7 +97,8 @@ int main(int argc, char** argv) {
       }
     }
     if (!std::cout.flush() || !trace.flush()) throw cq::Error(cq::ErrorKind::Execution, "cannot write the output");
-    std::cerr << r.rows.size() << " rows, " << r.seconds << " s, " << r.threads << " threads, peak memory " << r.peak_memory << " bytes, spilled " << r.spilled_bytes << " bytes\n";
+    std::cerr << r.rows.size() << " rows, " << r.seconds << " s, " << r.threads << " threads, peak memory " << r.peak_memory << " bytes, spilled " << r.spilled_bytes
+              << " bytes, process peak " << process_peak() << " bytes\n";
   } catch (const cq::Error& e) {
     std::cerr << "error: " << e.what() << "\n";
     return e.kind == cq::ErrorKind::OutOfMemory ? 3 : 1;

@@ -88,6 +88,13 @@ endforeach()
 file(GLOB regressions CONFIGURE_DEPENDS tests/regressions/*.sql)
 add_test(NAME regressions COMMAND fuzz --replay ${regressions})
 
+# Seeds whose joins have billions of rows and more before a filter applies. The
+# fuzzer has to notice and skip them, or the case never ends.
+foreach(seed 200000340 200000535 200001098 200003311)
+  add_test(NAME fuzz_skips_${seed} COMMAND fuzz --seed ${seed} --cases 1)
+  set_tests_properties(fuzz_skips_${seed} PROPERTIES TIMEOUT 60 PASS_REGULAR_EXPRESSION " 1 cases skipped")
+endforeach()
+
 # A short fuzz run on fixed seeds, in parallel slices.
 foreach(first 1 1001 2001 3001)
   add_test(NAME fuzz_${first} COMMAND fuzz --seed ${first} --cases 75)

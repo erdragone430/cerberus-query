@@ -7,8 +7,8 @@ What a process needs without any query (code, libraries, file metadata) is
 measured first and subtracted. On top of the limit, a run may use 10% + 4 MB
 for what the budget does not track: allocator overhead, stacks, plans.
 """
-import os
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -18,12 +18,12 @@ MB = 1e6
 
 
 def peak_rss(sql, *options):
-    process = subprocess.Popen([binary, "--quiet", "--data", data, *options, sql], stderr=subprocess.PIPE, text=True)
-    message = process.stderr.read()
-    _, status, usage = os.wait4(process.pid, 0)
-    if status != 0:
-        sys.exit(f"query failed: {message}")
-    return usage.ru_maxrss * 1024
+    # The program reports its own peak. That of os.wait4 would include the size
+    # of this script, because it survives exec.
+    process = subprocess.run([binary, "--quiet", "--data", data, *options, sql], stderr=subprocess.PIPE, text=True)
+    if process.returncode != 0:
+        sys.exit(f"query failed: {process.stderr}")
+    return int(re.search(r"process peak (\d+) bytes", process.stderr)[1])
 
 
 base = peak_rss("SELECT count(*) FROM region")
