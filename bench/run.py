@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Runs the benchmarks and writes raw results to bench/results/<experiment>.json.
+
+usage: run.py [--data DIR] [--results DIR] [--repeat N] [--threads N] [--quick] [experiment...]
+
+Experiments: queries, limits, rules, threads, trace, matrix (default: all).
+Every measurement is a process of its own, for both engines, and the result of
+every run is compared with the first unlimited DuckDB run. "Warm" means that the
+files are in the operating system's cache; "cold" that they were dropped from it.
+"""
+import argparse
+import csv
+import json
+import os
+import pathlib
+import platform
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+ENGINE = ROOT / "build/release/cerberus"
+FUZZ = ROOT / "build/release/fuzz"
+QUERIES = ["q1", "q3", "q5", "q6", "q18"]
+RULES = ["filter_pushdown", "projection_pushdown", "row_group_skipping", "join_order"]
+MB = 1024 * 1024
+
+
+def text(path):
+    return pathlib.Path(path).read_text().strip()
+
+
+def shell(*command):
+    return subprocess.run(command, capture_output=True, text=True, cwd=ROOT).stdout.strip()
+
+
+def environment(args):
+    cache = dict(line.split("=", 1) for line in text(ROOT / "build/release/CMakeCache.txt").splitlines() if "=" in line)
+    cpu = next(line.split(":", 1)[1].strip() for line in text("/proc/cpuinfo").splitlines() if line.startswith("model name"))
+    memory = int(text("/proc/meminfo").split()[1]) * 1024
+    return {
+        "commit": shell("git", "rev-parse", "HEAD") + ("-dirty" if shell("git", "status", "--porcelain", "--untracked-files=no", "--", "src", "include", "tools", "CMakeLists.txt") else ""),
+        "cpu": cpu, "cores": len(set(re.findall(r"physical id\s*: (\d+).*?core id\s*: (\d+)", text("/proc/cpuinfo"), re.S))) or None, "hardware_threads": os.cpu_count(), "memory_bytes": memory,
+        "os": platform.platform(), "compiler": shell(cache["CMAKE_CXX_COMPILER:FILEPATH"] if "CMAKE_CXX_COMPILER:FILEPATH" in cache else "c++", "--version").splitlines()[0],
+        "flags": cache["CMAKE_CXX_FLAGS_RELEASE:STRING"] + " -march=x86-64-v3",
+        "duckdb": __import__("duckdb").__version__, "arrow": "26.0.1",
+        "data": pathlib.Path(args.data).name, "input_bytes": {p.stem: p.stat().st_size for p in sorted(pathlib.Path(args.data).glob("*.parquet"))},
+        "repeat": args.repeat, "load_average_before": os.getloadavg()[0], "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+
+
+DUCKDB = """
+import sys, time, json, duckdb
+data, sql, threads, limit, temp = sys.argv[1:]
+c = duckdb.connect(config={"threads": int(threads), "temp_directory": temp, **({"memory_limit": limit} if limit != "0" else {})})
+c.execute("SET preserve_insertion_order = false")
+for t in ("customer", "lineitem", "nation", "orders", "region", "supplier"):
+    c.execute(f"CREATE VIEW {t} AS SELECT * FROM '{data}/{t}.parquet'")
+start = time.perf_counter()
+try:
+    rows = c.execute(sql).fetchall()
+except duckdb.OutOfMemoryException as e:
+    print("out of memory:", str(e).splitlines()[0], file=sys.stderr)
+    sys.exit(3)
+print(json.dumps({"seconds": time.perf_counter() - start, "rows": [[None if v is None else str(v) for v in r] for r in rows]}))
+"""
+
+
+def same(ours, expected):
+    def close(a, b):
+        if a == b or (b is None and a == "NULL"):
+            return True
+        try:
+            return abs(float(a) - float(b)) <= 1e-9 * max(abs(float(a)), abs(float(b)))
+        except (TypeError, ValueError):
+            return False
+    return len(ours) == len(expected) and all(len(a) == len(b) and all(map(close, a, b)) for a, b in zip(sorted(ours, key=str), sorted(expected, key=str)))
+
+
+class Bench:
+    def __init__(self, args):
+        self.args = args
+        self.expected = {}
+
+    def drop_cache(self):
+        os.sync()
+        for p in pathlib.Path(self.args.data).glob("*.parquet"):
+            fd = os.open(p, os.O_RDONLY)
+            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+            os.close(fd)
+
+    def once(self, engine, query, threads, limit=0, extra=()):
+        sql = text(ROOT / f"bench/queries/{query}.sql")
+        with tempfile.TemporaryDirectory(dir=self.args.temp) as temp:
+            if engine == "cerberus":
+                command = [ENGINE, "--data", self.args.data, "--threads", str(threads), "--spill-dir", temp, *extra]
+                command += ["--memory-limit", str(limit)] if limit else []
+                command += [sql]
+            else:
+                command = [sys.executable, "-c", DUCKDB, self.args.data, sql, str(threads), f"{limit}B" if limit else "0", temp]
+            with tempfile.TemporaryFile("w+") as out, tempfile.TemporaryFile("w+") as err:
+                process = subprocess.Popen(command, stdout=out, stderr=err)
+                _, status, usage = os.wait4(process.pid, 0)
+                process.returncode = os.waitstatus_to_exitcode(status)
+                out.seek(0), err.seek(0)
+                output, message = out.read(), err.read().strip()
+        run = {"engine": engine, "query": query, "threads": threads, "limit": limit, "process_peak": usage.ru_maxrss * 1024, "status": "ok"}
+        if process.returncode == 3:
+            return {**run, "status": "out of memory", "message": message.splitlines()[-1]}
+        if process.returncode != 0:
+            sys.exit(f"{engine} {query} failed ({process.returncode}): {message}")
+        if engine == "cerberus":
+            rows = [line.split("|") for line in output.splitlines()[1:]]
+            words = message.splitlines()[-1].replace(",", "").split()
+            run.update(seconds=float(words[2]), threads_used=int(words[4]), tracked_peak=int(words[8]), spilled=int(words[11]))
+        else:
+            result = json.loads(output)
+            rows = result["rows"]
+            run["seconds"] = result["seconds"]
+        if query not in self.expected:
+            if engine != "duckdb" or limit:
+                self.once("duckdb", query, threads)
+            else:
+                self.expected[query] = rows
+        if not same(rows, self.expected[query]):
+            sys.exit(f"{engine} {query} threads {threads} limit {limit} {extra}: wrong result")
+        return run
+
+    def repeat(self, *a, cold=False, **k):
+        runs = []
+        if not cold:
+            self.once(*a, **k)  # warm-up, not recorded
+        for _ in range(self.args.repeat):
+            if cold:
+                self.drop_cache()
+            runs.append({**self.once(*a, **k), "cold": cold})
+            if runs[-1]["status"] != "ok":
+                break
+        print(" ", *a, k or "", "cold" if cold else "", [round(r["seconds"], 3) if "seconds" in r else r["status"] for r in runs], flush=True)
+        return runs
+
+    def queries(self):
+        return [r for q in QUERIES for cold in (False, True) for e in ("cerberus", "duckdb") for r in self.repeat(e, q, self.args.threads, cold=cold)]
+
+    def limits(self):
+        limits = [0, 64 * MB, 8 * MB] if self.args.quick else [0] + [m * MB for m in (1024, 512, 256, 128, 64, 32, 16, 8)]
+        return [r for m in limits for e in ("cerberus", "duckdb") for r in self.repeat(e, "q18", self.args.threads, limit=m)]
+
+    def rules(self):
+        out = []
+        for name, off in [("all rules on", []), *((f"without {r}", [r]) for r in RULES), ("all rules off", RULES)]:
+            extra = tuple(x for r in off for x in ("--without", r))
+            out += [{**r, "rules": name} for r in self.repeat("cerberus", "q5", self.args.threads, extra=extra)]
+        return out
+
+    def threads(self):
+        counts = [n for n in (1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 64) if n < os.cpu_count()] + [os.cpu_count()]
+        counts = counts[:2] if self.args.quick else counts
+        return [r for q in QUERIES for n in counts for r in self.repeat("cerberus", q, n)]
+
+    def trace(self):
+        with tempfile.NamedTemporaryFile("r", suffix=".csv") as f:
+            run = self.once("cerberus", "q18", self.args.threads, limit=self.args.trace_limit * MB, extra=("--trace", f.name))
+            run["samples"] = [{k: float(v) for k, v in row.items()} for row in csv.DictReader(f)]
+        return [run]
+
+    def matrix(self):
+        with tempfile.NamedTemporaryFile("r", suffix=".csv") as f:
+            cases = 10 if self.args.quick else 150
+            subprocess.run([FUZZ, "--seed", "1", "--cases", str(cases), "--matrix", f.name], check=True)
+            return [{"seed": 1, "cases": cases, **row} for row in csv.DictReader(f)]
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("experiments", nargs="*")
+    p.add_argument("--data", default=str(ROOT / "data/tpch-sf1"))
+    p.add_argument("--results", default=str(ROOT / "bench/results"))
+    p.add_argument("--repeat", type=int, default=5)
+    p.add_argument("--threads", type=int, default=min(8, os.cpu_count()))
+    p.add_argument("--trace-limit", type=int, default=32, help="MiB")
+    p.add_argument("--temp", help="directory for spill files (default: the system's)")
+    p.add_argument("--quick", action="store_true", help="fewer settings, to check that everything runs")
+    args = p.parse_args()
+    if args.quick:
+        args.repeat = 1
+    pathlib.Path(args.results).mkdir(parents=True, exist_ok=True)
+    if os.getloadavg()[0] > 1.5:
+        print(f"warning: the machine is busy (load {os.getloadavg()[0]:.1f}); times will be too long and noisy", file=sys.stderr)
+    bench = Bench(args)
+    for name in args.experiments or ["queries", "limits", "rules", "threads", "trace", "matrix"]:
+        print(name, flush=True)
+        env = environment(args)
+        runs = getattr(bench, name)()
+        env["load_average_after"] = os.getloadavg()[0]
+        (pathlib.Path(args.results) / f"{name}.json").write_text(json.dumps({"environment": env, "runs": runs}, indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    main()
