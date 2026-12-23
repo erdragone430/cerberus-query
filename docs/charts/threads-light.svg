@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 475" role="img" aria-label="8 threads make the queries 2.1 to 3.3 times as fast as one" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<rect width="800" height="475" fill="#ffffff"/>
+<text x="24.0" y="32.0" text-anchor="start" font-size="16" font-weight="600" fill="#191919">8 threads make the queries 2.1 to 3.3 times as fast as one</text>
+<text x="24.0" y="53.0" text-anchor="start" font-size="12" font-weight="400" fill="#666666">Derived from TPC-H (sf1, 308 MiB of Parquet) · 11th Gen Intel(R) Core(TM) i7-11800H · median of 5 warm runs · no memory limit</text>
+<line x1="60.0" y1="390.0" x2="730.0" y2="390.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="52.0" y="394.0" text-anchor="end" font-size="12" font-weight="400" fill="#666666">0×</text>
+<line x1="60.0" y1="320.0" x2="730.0" y2="320.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="324.0" text-anchor="end" font-size="12" font-weight="400" fill="#666666">2×</text>
+<line x1="60.0" y1="250.0" x2="730.0" y2="250.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="254.0" text-anchor="end" font-size="12" font-weight="400" fill="#666666">4×</text>
+<line x1="60.0" y1="180.0" x2="730.0" y2="180.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="184.0" text-anchor="end" font-size="12" font-weight="400" fill="#666666">6×</text>
+<line x1="60.0" y1="110.0" x2="730.0" y2="110.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="114.0" text-anchor="end" font-size="12" font-weight="400" fill="#666666">8×</text>
+<text x="60.0" y="410.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">1</text>
+<text x="104.7" y="410.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">2</text>
+<text x="149.3" y="410.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">3</text>
+<text x="194.0" y="410.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">4</text>
+<text x="283.3" y="410.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">6</text>
+<text x="372.7" y="410.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">8</text>
+<text x="551.3" y="410.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">12</text>
+<text x="730.0" y="410.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">16</text>
+<text x="395.0" y="434.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">threads (8 cores, 16 hardware threads)</text>
+<line x1="60.0" y1="355.0" x2="372.7" y2="110.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="364.7" y="114.0" text-anchor="end" font-size="12" font-weight="400" fill="#666666">ideal</text>
+<line x1="60.0" y1="82.0" x2="78.0" y2="82.0" stroke="#257de0" stroke-width="3"/>
+<text x="84.0" y="86.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">Q1</text>
+<line x1="118.0" y1="82.0" x2="136.0" y2="82.0" stroke="#f47230" stroke-width="3"/>
+<text x="142.0" y="86.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">Q3</text>
+<line x1="176.0" y1="82.0" x2="194.0" y2="82.0" stroke="#00b894" stroke-width="3"/>
+<text x="200.0" y="86.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">Q5</text>
+<line x1="234.0" y1="82.0" x2="252.0" y2="82.0" stroke="#f2a600" stroke-width="3"/>
+<text x="258.0" y="86.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">Q6</text>
+<line x1="292.0" y1="82.0" x2="310.0" y2="82.0" stroke="#ee7fac" stroke-width="3"/>
+<text x="316.0" y="86.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">Q18</text>
+<path d="M60.0,355.0L104.7,321.9L149.3,301.3L194.0,301.3L283.3,282.8L372.7,276.1L551.3,270.1L730.0,263.7" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="60.0" cy="355.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="104.7" cy="321.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="149.3" cy="301.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="194.0" cy="301.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="283.3" cy="282.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="372.7" cy="276.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="551.3" cy="270.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="730.0" cy="263.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<path d="M60.0,355.0L104.7,326.2L149.3,327.4L194.0,316.2L283.3,315.3L372.7,313.7L551.3,312.7L730.0,313.2" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="60.0" cy="355.0" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="104.7" cy="326.2" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="149.3" cy="327.4" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="194.0" cy="316.2" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="283.3" cy="315.3" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="372.7" cy="313.7" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="551.3" cy="312.7" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="730.0" cy="313.2" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<path d="M60.0,355.0L104.7,323.3L149.3,324.3L194.0,318.0L283.3,320.9L372.7,311.9L551.3,305.8L730.0,315.3" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="60.0" cy="355.0" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="104.7" cy="323.3" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="149.3" cy="324.3" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="194.0" cy="318.0" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="283.3" cy="320.9" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="372.7" cy="311.9" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="551.3" cy="305.8" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="730.0" cy="315.3" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<path d="M60.0,355.0L104.7,331.5L149.3,322.3L194.0,321.7L283.3,315.6L372.7,316.0L551.3,312.7L730.0,315.1" fill="none" stroke="#f2a600" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="60.0" cy="355.0" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="104.7" cy="331.5" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="149.3" cy="322.3" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="194.0" cy="321.7" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="283.3" cy="315.6" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="372.7" cy="316.0" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="551.3" cy="312.7" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="730.0" cy="315.1" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<path d="M60.0,355.0L104.7,339.8L149.3,332.4L194.0,325.6L283.3,317.1L372.7,314.4L551.3,307.7L730.0,311.8" fill="none" stroke="#ee7fac" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="60.0" cy="355.0" r="4.5" fill="#ee7fac" stroke="#ffffff" stroke-width="2"/>
+<circle cx="104.7" cy="339.8" r="4.5" fill="#ee7fac" stroke="#ffffff" stroke-width="2"/>
+<circle cx="149.3" cy="332.4" r="4.5" fill="#ee7fac" stroke="#ffffff" stroke-width="2"/>
+<circle cx="194.0" cy="325.6" r="4.5" fill="#ee7fac" stroke="#ffffff" stroke-width="2"/>
+<circle cx="283.3" cy="317.1" r="4.5" fill="#ee7fac" stroke="#ffffff" stroke-width="2"/>
+<circle cx="372.7" cy="314.4" r="4.5" fill="#ee7fac" stroke="#ffffff" stroke-width="2"/>
+<circle cx="551.3" cy="307.7" r="4.5" fill="#ee7fac" stroke="#ffffff" stroke-width="2"/>
+<circle cx="730.0" cy="311.8" r="4.5" fill="#ee7fac" stroke="#ffffff" stroke-width="2"/>
+<line x1="737.0" y1="315.3" x2="750.0" y2="315.3" stroke="#c2c2c2" stroke-width="1"/>
+<text x="753.0" y="319.3" text-anchor="start" font-size="12" font-weight="400" fill="#191919">Q5</text>
+<line x1="737.0" y1="315.1" x2="750.0" y2="300.3" stroke="#c2c2c2" stroke-width="1"/>
+<text x="753.0" y="304.3" text-anchor="start" font-size="12" font-weight="400" fill="#191919">Q6</text>
+<line x1="737.0" y1="313.2" x2="750.0" y2="285.3" stroke="#c2c2c2" stroke-width="1"/>
+<text x="753.0" y="289.3" text-anchor="start" font-size="12" font-weight="400" fill="#191919">Q3</text>
+<line x1="737.0" y1="311.8" x2="750.0" y2="270.3" stroke="#c2c2c2" stroke-width="1"/>
+<text x="753.0" y="274.3" text-anchor="start" font-size="12" font-weight="400" fill="#191919">Q18</text>
+<line x1="737.0" y1="263.7" x2="750.0" y2="255.3" stroke="#c2c2c2" stroke-width="1"/>
+<text x="753.0" y="259.3" text-anchor="start" font-size="12" font-weight="400" fill="#191919">Q1</text>
+<text x="24.0" y="463.0" text-anchor="start" font-size="11" font-weight="400" fill="#666666">Measured while other programs kept the machine busy (load average 19 before the run), so times are too long and noisy.</text>
+</svg>

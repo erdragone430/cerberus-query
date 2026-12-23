@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 345" role="img" aria-label="132 random queries in 48 configurations: 6,336 results compared with DuckDB, 0 different" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<rect width="800" height="345" fill="#ffffff"/>
+<text x="24.0" y="32.0" text-anchor="start" font-size="16" font-weight="600" fill="#191919">132 random queries in 48 configurations: 6,336 results compared with DuckDB, 0 different</text>
+<text x="24.0" y="53.0" text-anchor="start" font-size="12" font-weight="400" fill="#666666">Fuzz seeds 1 to 150 · DuckDB 2.0.1 · “minimum” is the least memory the engine states for a query</text>
+<text x="138.0" y="118.0" text-anchor="end" font-size="12" font-weight="400" fill="#666666">batch size</text>
+<text x="223.0" y="96.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">1 thread</text>
+<text x="174.3" y="118.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">1</text>
+<rect x="151.0" y="133" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="174.3" y="149.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="174.3" y="163.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="151.0" y="171" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="174.3" y="187.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="174.3" y="201.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="151.0" y="209" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="174.3" y="225.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="174.3" y="239.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="151.0" y="247" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="174.3" y="263.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="174.3" y="277.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<text x="223.0" y="118.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">7</text>
+<rect x="199.7" y="133" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="223.0" y="149.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="223.0" y="163.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="199.7" y="171" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="223.0" y="187.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="223.0" y="201.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="199.7" y="209" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="223.0" y="225.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="223.0" y="239.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="199.7" y="247" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="223.0" y="263.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="223.0" y="277.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<text x="271.7" y="118.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">2048</text>
+<rect x="248.3" y="133" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="271.7" y="149.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="271.7" y="163.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="248.3" y="171" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="271.7" y="187.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="271.7" y="201.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="248.3" y="209" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="271.7" y="225.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="271.7" y="239.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="248.3" y="247" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="271.7" y="263.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="271.7" y="277.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<text x="383.0" y="96.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">2 threads</text>
+<text x="334.3" y="118.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">1</text>
+<rect x="311.0" y="133" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="334.3" y="149.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="334.3" y="163.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="311.0" y="171" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="334.3" y="187.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="334.3" y="201.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="311.0" y="209" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="334.3" y="225.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="334.3" y="239.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="311.0" y="247" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="334.3" y="263.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="334.3" y="277.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<text x="383.0" y="118.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">7</text>
+<rect x="359.7" y="133" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="383.0" y="149.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="383.0" y="163.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="359.7" y="171" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="383.0" y="187.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="383.0" y="201.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="359.7" y="209" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="383.0" y="225.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="383.0" y="239.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="359.7" y="247" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="383.0" y="263.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="383.0" y="277.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<text x="431.7" y="118.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">2048</text>
+<rect x="408.3" y="133" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="431.7" y="149.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="431.7" y="163.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="408.3" y="171" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="431.7" y="187.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="431.7" y="201.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="408.3" y="209" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="431.7" y="225.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="431.7" y="239.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="408.3" y="247" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="431.7" y="263.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="431.7" y="277.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<text x="543.0" y="96.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">4 threads</text>
+<text x="494.3" y="118.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">1</text>
+<rect x="471.0" y="133" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="494.3" y="149.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="494.3" y="163.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="471.0" y="171" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="494.3" y="187.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="494.3" y="201.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="471.0" y="209" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="494.3" y="225.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="494.3" y="239.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="471.0" y="247" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="494.3" y="263.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="494.3" y="277.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<text x="543.0" y="118.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">7</text>
+<rect x="519.7" y="133" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="543.0" y="149.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="543.0" y="163.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="519.7" y="171" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="543.0" y="187.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="543.0" y="201.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="519.7" y="209" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="543.0" y="225.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="543.0" y="239.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="519.7" y="247" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="543.0" y="263.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="543.0" y="277.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<text x="591.7" y="118.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">2048</text>
+<rect x="568.3" y="133" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="591.7" y="149.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="591.7" y="163.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="568.3" y="171" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="591.7" y="187.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="591.7" y="201.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="568.3" y="209" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="591.7" y="225.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="591.7" y="239.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="568.3" y="247" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="591.7" y="263.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="591.7" y="277.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<text x="703.0" y="96.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">8 threads</text>
+<text x="654.3" y="118.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">1</text>
+<rect x="631.0" y="133" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="654.3" y="149.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="654.3" y="163.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="631.0" y="171" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="654.3" y="187.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="654.3" y="201.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="631.0" y="209" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="654.3" y="225.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="654.3" y="239.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="631.0" y="247" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="654.3" y="263.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="654.3" y="277.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<text x="703.0" y="118.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">7</text>
+<rect x="679.7" y="133" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="703.0" y="149.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="703.0" y="163.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="679.7" y="171" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="703.0" y="187.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="703.0" y="201.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="679.7" y="209" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="703.0" y="225.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="703.0" y="239.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="679.7" y="247" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="703.0" y="263.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="703.0" y="277.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<text x="751.7" y="118.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">2048</text>
+<rect x="728.3" y="133" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="751.7" y="149.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="751.7" y="163.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="728.3" y="171" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="751.7" y="187.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="751.7" y="201.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="728.3" y="209" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="751.7" y="225.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="751.7" y="239.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<rect x="728.3" y="247" width="46.7" height="36" rx="4" fill="#0aac23" fill-opacity="0.16"/>
+<text x="751.7" y="263.0" text-anchor="middle" font-size="12" font-weight="600" fill="#191919">✓ 132</text>
+<text x="751.7" y="277.0" text-anchor="middle" font-size="10" font-weight="400" fill="#666666">0 oom</text>
+<text x="138.0" y="155.0" text-anchor="end" font-size="12" font-weight="400" fill="#191919">no memory limit</text>
+<text x="138.0" y="193.0" text-anchor="end" font-size="12" font-weight="400" fill="#191919">4 × its minimum</text>
+<text x="138.0" y="231.0" text-anchor="end" font-size="12" font-weight="400" fill="#191919">1.5 × its minimum</text>
+<text x="138.0" y="269.0" text-anchor="end" font-size="12" font-weight="400" fill="#191919">its minimum</text>
+<text x="150.0" y="308.0" text-anchor="start" font-size="12" font-weight="400" fill="#666666">✓ results compared, all equal  ·  ✗ different results  ·  oom: runs that ended out of memory</text>
+</svg>

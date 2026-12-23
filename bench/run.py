@@ -3,7 +3,8 @@
 
 usage: run.py [--data DIR] [--results DIR] [--repeat N] [--threads N] [--quick] [experiment...]
 
-Experiments: queries, limits, rules, threads, trace, matrix (default: all).
+Experiments: queries, limits, rules, threads, trace, profile, matrix (default:
+all).
 Every measurement is a process of its own, for both engines, and the result of
 every run is compared with the first unlimited DuckDB run. "Warm" means that the
 files are in the operating system's cache; "cold" that they were dropped from it.
@@ -26,6 +27,16 @@ FUZZ = ROOT / "build/release/fuzz"
 QUERIES = ["q1", "q3", "q5", "q6", "q18"]
 RULES = ["filter_pushdown", "projection_pushdown", "row_group_skipping", "join_order"]
 MB = 1024 * 1024
+
+
+# What an aggregation costs, by kind and number of keys and sums.
+AGGREGATIONS = [f"SELECT {columns} FROM lineitem GROUP BY {keys}" for columns, keys in (
+    ("l_linenumber, count(*)", "1"),
+    ("l_returnflag, count(*)", "1"),
+    ("l_returnflag, l_linestatus, count(*)", "1, 2"),
+    ("l_linenumber, sum(l_quantity)", "1"),
+    ("l_linenumber, sum(l_quantity), sum(l_tax), sum(l_discount), sum(l_extendedprice)", "1"),
+)]
 
 
 def text(path):
@@ -170,6 +181,38 @@ class Bench:
             run["samples"] = [{k: float(v) for k, v in row.items()} for row in csv.DictReader(f)]
         return [run]
 
+    def profile(self):
+        """Milliseconds per kind of operator on one thread, from EXPLAIN ANALYZE of both engines."""
+        import duckdb
+        c = duckdb.connect(config={"threads": 1})
+        c.execute("SET preserve_insertion_order = false")
+        for t in ("customer", "lineitem", "nation", "orders", "region", "supplier"):
+            c.execute(f"CREATE VIEW {t} AS SELECT * FROM '{self.args.data}/{t}.parquet'")
+
+        def cerberus(sql):
+            command = [ENGINE, "--data", self.args.data, "--threads", "1", "EXPLAIN ANALYZE " + sql]
+            plan = subprocess.run(command, capture_output=True, text=True, check=True).stdout
+            return re.findall(r"^ *(\w.*?)  .*time ([\d.]+) ms", plan, re.M)
+
+        def duck(sql):
+            def walk(node):
+                yield node["type"], node["timing"] * 1000
+                for child in node.get("children", []):
+                    yield from walk(child)
+            plan = c.execute("EXPLAIN (ANALYZE, FORMAT json) " + sql).fetchall()[0][1]
+            return [x for node in json.loads(plan)["operator"] for x in walk(node)]
+
+        kinds = {"aggregate": ("Aggregate", "GROUP_BY"), "join": ("join", "Join", "JOIN"), "scan": ("Scan", "SCAN")}
+        out = []
+        for name, sql in [(q, text(ROOT / f"bench/queries/{q}.sql")) for q in QUERIES] + [(s, s) for s in AGGREGATIONS]:
+            for _ in range(self.args.repeat):
+                for engine, analyze in (("cerberus", cerberus), ("duckdb", duck)):
+                    times = dict.fromkeys((*kinds, "other"), 0.0)
+                    for operator, ms in analyze(sql):
+                        times[next((k for k, words in kinds.items() if any(w in operator for w in words)), "other")] += float(ms)
+                    out.append({"engine": engine, "query": name, "threads": 1, "milliseconds": times})
+        return out
+
     def matrix(self):
         with tempfile.NamedTemporaryFile("r", suffix=".csv") as f:
             cases = 10 if self.args.quick else 150
@@ -194,7 +237,7 @@ def main():
     if os.getloadavg()[0] > 1.5:
         print(f"warning: the machine is busy (load {os.getloadavg()[0]:.1f}); times will be too long and noisy", file=sys.stderr)
     bench = Bench(args)
-    for name in args.experiments or ["queries", "limits", "rules", "threads", "trace", "matrix"]:
+    for name in args.experiments or ["queries", "limits", "rules", "threads", "trace", "profile", "matrix"]:
         print(name, flush=True)
         env = environment(args)
         runs = getattr(bench, name)()

@@ -74,7 +74,7 @@ def busy(svg, env):
     """Says so if other programs were using the machine."""
     load = env["load_average_before"]
     if load > 2:
-        svg.text(24, svg.height - 12, f"Measured while other programs kept the machine busy (load average {load:.0f} before the run), so times are too long and noisy for both engines.",
+        svg.text(24, svg.height - 12, f"Measured while other programs kept the machine busy (load average {load:.0f} before the run), so times are too long and noisy.",
                  size=11, soft=True)
 
 
@@ -111,7 +111,8 @@ def limits(theme, data, out):
     lowest = {s: min((m for m in done[s] if m), default=0) for s in series}
     ours, best = lowest[series[0]], min(lowest[s] for s in series[1:])
     if ours < best:
-        takeaway = f"TPC-H Q18 completes with {name(ours)}; DuckDB needs {name(best)}"
+        fails = max(m for m in xs if m < best)
+        takeaway = f"TPC-H Q18 completes with {name(ours)}; DuckDB runs out of memory at {name(fails)}"
     else:
         takeaway = f"TPC-H Q18 completes with {name(ours)}, in DuckDB with {name(best)}"
     svg = Svg(theme, 505, takeaway, setup(env, f' · median and range of {env["repeat"]} warm run{"s" * (env["repeat"] > 1)}'))
@@ -206,7 +207,8 @@ def trace(theme, data, out):
             svg.text(left - 8, y(tick) + 4, number(tick), "end", soft=True)
         if reference:
             svg.line(left, y(reference), right, y(reference), svg.t["soft"], 1.5, "6 4")
-            svg.text(right, y(reference) - 6, f"limit {reference:.0f} MiB", "end", soft=True)
+            svg.text(right, top - 14, f"limit {reference:.0f} MiB", "end")
+            svg.line(right - 104, top - 18, right - 84, top - 18, svg.t["soft"], 1.5, "6 4")
         for _, values, color in series:
             svg.path([(x(p["seconds"]), y(v)) for p, v in zip(s, values)], color)
 
@@ -261,7 +263,7 @@ def threads(theme, data, out):
     cores = min(env.get("cores") or counts[-1], counts[-1])
     at = max(n for n in counts if n <= cores)
     lo, hi = min(speedup[q][at] for q in queries), max(speedup[q][at] for q in queries)
-    takeaway = f"{at} cores make the queries {lo:.1f} to {hi:.1f} times as fast as one"
+    takeaway = f"{at} threads make the queries {lo:.1f} to {hi:.1f} times as fast as one"
     svg = Svg(theme, 475, takeaway, setup(env, f' · median of {env["repeat"]} warm run{"s" * (env["repeat"] > 1)} · no memory limit'))
     left, right, top, bottom = 60, WIDTH - 70, 110, 390
     ticks = ticks_to(max(max(max(s.values()) for s in speedup.values()), cores), 6)
@@ -302,6 +304,16 @@ def table(data):
         print(f"| {q.upper()} | {'cold' if cold else 'warm'} | {' | '.join(cells)} | {median(s['cerberus']) / median(s['duckdb']):.1f} |")
 
 
+def profile_table(data):
+    points = grouped(data["runs"], lambda r: (r["query"], r["engine"]))
+    kinds = list(data["runs"][0]["milliseconds"])
+    print(f"| Query | Engine | {' | '.join(k + ', ms' for k in kinds)} |\n| --- | --- |{' --- |' * len(kinds)}")
+    for (query, engine), runs in points.items():
+        cells = [f"{median(r['milliseconds'][k] for r in runs):.0f}" for k in kinds]
+        name = query.upper() if len(query) < 4 else f"`{query}`"
+        print(f"| {name} | {'cerberus-query' if engine == 'cerberus' else 'DuckDB'} | {' | '.join(cells)} |")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--results", default=ROOT / "bench/results", type=pathlib.Path)
@@ -309,7 +321,9 @@ def main():
     p.add_argument("--table", action="store_true")
     args = p.parse_args()
     if args.table:
-        return table(json.loads((args.results / "queries.json").read_text()))
+        table(json.loads((args.results / "queries.json").read_text()))
+        print()
+        return profile_table(json.loads((args.results / "profile.json").read_text()))
     args.out.mkdir(parents=True, exist_ok=True)
     for draw in (limits, matrix, trace, rules, threads):
         for theme in THEMES:

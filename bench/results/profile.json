@@ -1,0 +1,1131 @@
+{
+ "environment": {
+  "commit": "1ac40fdc1acd230ae4d811673a808dd357c69165",
+  "cpu": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+  "cores": 8,
+  "hardware_threads": 16,
+  "memory_bytes": 16449773568,
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "flags": "-O3 -g1 -DNDEBUG -march=x86-64-v3",
+  "duckdb": "2.0.1",
+  "arrow": "26.0.1",
+  "data": "tpch-sf1",
+  "input_bytes": {
+   "customer": 12318884,
+   "lineitem": 205482956,
+   "nation": 2440,
+   "orders": 56102553,
+   "part": 6322812,
+   "partsupp": 42339286,
+   "region": 1065,
+   "supplier": 792375
+  },
+  "repeat": 5,
+  "load_average_before": 22.53955078125,
+  "time": "2026-12-23T12:20:20Z",
+  "load_average_after": 22.88427734375
+ },
+ "runs": [
+  {
+   "engine": "cerberus",
+   "query": "q1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 1246.93,
+    "join": 0.0,
+    "scan": 474.89,
+    "other": 181.56
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 444.3592000000022,
+    "join": 0.0,
+    "scan": 456.7635289999997,
+    "other": 51.70309399999995
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 1174.94,
+    "join": 0.0,
+    "scan": 439.55,
+    "other": 164.70000000000002
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 391.137593,
+    "join": 0.0,
+    "scan": 379.42465999999996,
+    "other": 60.210133999999925
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 1408.43,
+    "join": 0.0,
+    "scan": 502.24,
+    "other": 221.42000000000002
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 344.29516800000005,
+    "join": 0.0,
+    "scan": 389.0876799999996,
+    "other": 48.55702899999992
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 1506.47,
+    "join": 0.0,
+    "scan": 567.82,
+    "other": 195.01999999999998
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 452.0220890000005,
+    "join": 0.0,
+    "scan": 458.0995129999994,
+    "other": 54.870111000000044
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 1514.36,
+    "join": 0.0,
+    "scan": 540.98,
+    "other": 207.06
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 400.30708899999905,
+    "join": 0.0,
+    "scan": 381.74244100000044,
+    "other": 67.22053399999999
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q3",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 12.06,
+    "join": 154.60999999999999,
+    "scan": 591.38,
+    "other": 29.089999999999996
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q3",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 11.589748,
+    "join": 68.348883,
+    "scan": 700.2018930000007,
+    "other": 1.834903
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q3",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 17.5,
+    "join": 188.69,
+    "scan": 731.27,
+    "other": 31.700000000000003
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q3",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 5.81652,
+    "join": 44.325150999999984,
+    "scan": 509.1182179999998,
+    "other": 1.519797
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q3",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 11.25,
+    "join": 157.49,
+    "scan": 560.2399999999999,
+    "other": 31.72
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q3",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 3.676161,
+    "join": 46.13213900000003,
+    "scan": 477.66490800000014,
+    "other": 1.478918
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q3",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 15.03,
+    "join": 172.07999999999998,
+    "scan": 631.97,
+    "other": 32.35
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q3",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 5.6349779999999985,
+    "join": 83.13215500000003,
+    "scan": 698.4401439999997,
+    "other": 4.494846
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q3",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 16.4,
+    "join": 151.24,
+    "scan": 639.6999999999999,
+    "other": 35.67
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q3",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 3.509946,
+    "join": 54.86847299999997,
+    "scan": 571.4257340000004,
+    "other": 1.5884940000000003
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q5",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 3.51,
+    "join": 462.74,
+    "scan": 655.29,
+    "other": 22.76
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q5",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 3.6824419999999987,
+    "join": 74.22499399999997,
+    "scan": 486.1156050000005,
+    "other": 0.9000680000000001
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q5",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 3.59,
+    "join": 393.68000000000006,
+    "scan": 524.37,
+    "other": 11.26
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q5",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 3.635151,
+    "join": 80.12268200000001,
+    "scan": 480.9261799999998,
+    "other": 0.8628550000000001
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q5",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 4.44,
+    "join": 568.31,
+    "scan": 860.6299999999999,
+    "other": 15.099999999999998
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q5",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 9.731932,
+    "join": 143.22743199999985,
+    "scan": 823.1744689999985,
+    "other": 0.964555
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q5",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 4.28,
+    "join": 678.3799999999999,
+    "scan": 969.37,
+    "other": 34.919999999999995
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q5",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 3.64373,
+    "join": 84.18391999999989,
+    "scan": 540.6425209999995,
+    "other": 0.987501
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q5",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 6.6,
+    "join": 347.6,
+    "scan": 522.3799999999999,
+    "other": 11.7
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q5",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 4.704724000000001,
+    "join": 99.72567800000009,
+    "scan": 542.3577399999994,
+    "other": 0.8816969999999998
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q6",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 6.83,
+    "join": 0.0,
+    "scan": 311.9,
+    "other": 49.559999999999995
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q6",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 0.0,
+    "join": 0.0,
+    "scan": 591.2869569999988,
+    "other": 19.943191000000027
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q6",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 12.32,
+    "join": 0.0,
+    "scan": 560.02,
+    "other": 101.88
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q6",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 0.0,
+    "join": 0.0,
+    "scan": 294.35259500000046,
+    "other": 8.01611499999999
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q6",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 6.46,
+    "join": 0.0,
+    "scan": 298.06,
+    "other": 44.2
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q6",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 0.0,
+    "join": 0.0,
+    "scan": 286.75582999999995,
+    "other": 7.801565999999998
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q6",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 12.63,
+    "join": 0.0,
+    "scan": 672.32,
+    "other": 104.94
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q6",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 0.0,
+    "join": 0.0,
+    "scan": 418.0078970000001,
+    "other": 8.076906999999979
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q6",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 6.15,
+    "join": 0.0,
+    "scan": 365.33,
+    "other": 57.99
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q6",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 0.0,
+    "join": 0.0,
+    "scan": 465.46304000000003,
+    "other": 12.423763000000003
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 1321.4299999999998,
+    "join": 257.19,
+    "scan": 640.16,
+    "other": 5.8
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 1418.8125059999982,
+    "join": 67.20103599999997,
+    "scan": 919.9145900000001,
+    "other": 52.736206000000024
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 1962.73,
+    "join": 141.66,
+    "scan": 644.7499999999999,
+    "other": 11.34
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 900.6719999999997,
+    "join": 30.985034999999993,
+    "scan": 624.2027960000008,
+    "other": 28.21385700000002
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 2762.65,
+    "join": 323.59,
+    "scan": 1021.23,
+    "other": 5.7700000000000005
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 718.1720269999997,
+    "join": 44.61651,
+    "scan": 746.1099790000003,
+    "other": 35.553027000000014
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 1013.87,
+    "join": 161.44,
+    "scan": 477.66999999999996,
+    "other": 5.83
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 712.8257520000004,
+    "join": 27.23129399999999,
+    "scan": 433.32874699999974,
+    "other": 23.30445899999998
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 1292.06,
+    "join": 128.67,
+    "scan": 534.73,
+    "other": 5.859999999999999
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 640.8738860000007,
+    "join": 31.661429000000005,
+    "scan": 432.73514900000043,
+    "other": 23.131650000000022
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 243.26,
+    "join": 0.0,
+    "scan": 44.12,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 98.25727400000001,
+    "join": 0.0,
+    "scan": 29.608683,
+    "other": 21.053773
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 281.57,
+    "join": 0.0,
+    "scan": 47.14,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 97.08031399999985,
+    "join": 0.0,
+    "scan": 34.169729999999916,
+    "other": 21.140761999999977
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 348.46,
+    "join": 0.0,
+    "scan": 63.31,
+    "other": 0.02
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 95.44139900000009,
+    "join": 0.0,
+    "scan": 28.865440000000103,
+    "other": 20.379826
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 323.37,
+    "join": 0.0,
+    "scan": 78.97,
+    "other": 0.02
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 95.94204299999998,
+    "join": 0.0,
+    "scan": 30.353309999999986,
+    "other": 20.686258999999993
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 256.69,
+    "join": 0.0,
+    "scan": 49.22,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 139.69272200000032,
+    "join": 0.0,
+    "scan": 46.08811699999991,
+    "other": 34.04431699999992
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_returnflag, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 779.91,
+    "join": 0.0,
+    "scan": 134.57,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_returnflag, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 39.45941399999997,
+    "join": 0.0,
+    "scan": 27.890238999999998,
+    "other": 0.8321490000000008
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_returnflag, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 403.13,
+    "join": 0.0,
+    "scan": 58.11,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_returnflag, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 37.63526200000006,
+    "join": 0.0,
+    "scan": 33.36158000000004,
+    "other": 0.829412
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_returnflag, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 404.4,
+    "join": 0.0,
+    "scan": 54.05,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_returnflag, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 43.613697000000116,
+    "join": 0.0,
+    "scan": 28.207056999999974,
+    "other": 0.8206059999999986
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_returnflag, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 395.33,
+    "join": 0.0,
+    "scan": 58.12,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_returnflag, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 36.989248000000075,
+    "join": 0.0,
+    "scan": 26.506987999999915,
+    "other": 0.8154469999999967
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_returnflag, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 394.03,
+    "join": 0.0,
+    "scan": 53.89,
+    "other": 0.02
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_returnflag, count(*) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 39.71432600000002,
+    "join": 0.0,
+    "scan": 33.865821999999994,
+    "other": 0.8178740000000022
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_returnflag, l_linestatus, count(*) FROM lineitem GROUP BY 1, 2",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 880.64,
+    "join": 0.0,
+    "scan": 163.99,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_returnflag, l_linestatus, count(*) FROM lineitem GROUP BY 1, 2",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 247.16651100000067,
+    "join": 0.0,
+    "scan": 50.731051000000136,
+    "other": 1.1912300000000011
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_returnflag, l_linestatus, count(*) FROM lineitem GROUP BY 1, 2",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 698.56,
+    "join": 0.0,
+    "scan": 105.2,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_returnflag, l_linestatus, count(*) FROM lineitem GROUP BY 1, 2",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 202.35426799999985,
+    "join": 0.0,
+    "scan": 51.93271099999994,
+    "other": 1.2122970000000006
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_returnflag, l_linestatus, count(*) FROM lineitem GROUP BY 1, 2",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 804.68,
+    "join": 0.0,
+    "scan": 132.29,
+    "other": 0.02
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_returnflag, l_linestatus, count(*) FROM lineitem GROUP BY 1, 2",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 468.45322,
+    "join": 0.0,
+    "scan": 214.1767589999998,
+    "other": 3.565016000000003
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_returnflag, l_linestatus, count(*) FROM lineitem GROUP BY 1, 2",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 1282.43,
+    "join": 0.0,
+    "scan": 197.06,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_returnflag, l_linestatus, count(*) FROM lineitem GROUP BY 1, 2",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 389.14689099999936,
+    "join": 0.0,
+    "scan": 126.75981399999972,
+    "other": 1.3002660000000035
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_returnflag, l_linestatus, count(*) FROM lineitem GROUP BY 1, 2",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 771.67,
+    "join": 0.0,
+    "scan": 112.78,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_returnflag, l_linestatus, count(*) FROM lineitem GROUP BY 1, 2",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 227.29066799999978,
+    "join": 0.0,
+    "scan": 55.975410999999944,
+    "other": 1.1902379999999992
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, sum(l_quantity) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 646.7,
+    "join": 0.0,
+    "scan": 206.58,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, sum(l_quantity) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 243.84514399999964,
+    "join": 0.0,
+    "scan": 115.73197899999977,
+    "other": 39.3253
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, sum(l_quantity) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 642.59,
+    "join": 0.0,
+    "scan": 172.92,
+    "other": 0.02
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, sum(l_quantity) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 137.856087,
+    "join": 0.0,
+    "scan": 68.25639199999995,
+    "other": 21.719055000000022
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, sum(l_quantity) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 315.7,
+    "join": 0.0,
+    "scan": 87.65,
+    "other": 0.02
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, sum(l_quantity) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 172.01129800000015,
+    "join": 0.0,
+    "scan": 84.4862290000001,
+    "other": 24.250358999999943
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, sum(l_quantity) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 375.61,
+    "join": 0.0,
+    "scan": 99.79,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, sum(l_quantity) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 130.79137099999988,
+    "join": 0.0,
+    "scan": 54.08495399999998,
+    "other": 21.727713000000012
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, sum(l_quantity) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 314.44,
+    "join": 0.0,
+    "scan": 95.24,
+    "other": 0.02
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, sum(l_quantity) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 112.04942199999986,
+    "join": 0.0,
+    "scan": 45.40453599999999,
+    "other": 21.314061999999936
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, sum(l_quantity), sum(l_tax), sum(l_discount), sum(l_extendedprice) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 503.26,
+    "join": 0.0,
+    "scan": 413.56,
+    "other": 0.02
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, sum(l_quantity), sum(l_tax), sum(l_discount), sum(l_extendedprice) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 120.19953200000057,
+    "join": 0.0,
+    "scan": 202.64812300000006,
+    "other": 23.92368699999996
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, sum(l_quantity), sum(l_tax), sum(l_discount), sum(l_extendedprice) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 669.23,
+    "join": 0.0,
+    "scan": 531.84,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, sum(l_quantity), sum(l_tax), sum(l_discount), sum(l_extendedprice) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 119.20587299999963,
+    "join": 0.0,
+    "scan": 201.32895999999954,
+    "other": 22.742055999999955
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, sum(l_quantity), sum(l_tax), sum(l_discount), sum(l_extendedprice) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 675.94,
+    "join": 0.0,
+    "scan": 580.12,
+    "other": 0.0
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, sum(l_quantity), sum(l_tax), sum(l_discount), sum(l_extendedprice) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 119.53325999999996,
+    "join": 0.0,
+    "scan": 209.73638099999954,
+    "other": 23.811079999999983
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, sum(l_quantity), sum(l_tax), sum(l_discount), sum(l_extendedprice) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 528.05,
+    "join": 0.0,
+    "scan": 449.26,
+    "other": 0.02
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, sum(l_quantity), sum(l_tax), sum(l_discount), sum(l_extendedprice) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 120.33213099999979,
+    "join": 0.0,
+    "scan": 212.61466099999984,
+    "other": 23.353392000000017
+   }
+  },
+  {
+   "engine": "cerberus",
+   "query": "SELECT l_linenumber, sum(l_quantity), sum(l_tax), sum(l_discount), sum(l_extendedprice) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 520.68,
+    "join": 0.0,
+    "scan": 433.77,
+    "other": 0.02
+   }
+  },
+  {
+   "engine": "duckdb",
+   "query": "SELECT l_linenumber, sum(l_quantity), sum(l_tax), sum(l_discount), sum(l_extendedprice) FROM lineitem GROUP BY 1",
+   "threads": 1,
+   "milliseconds": {
+    "aggregate": 120.0962309999998,
+    "join": 0.0,
+    "scan": 200.2418090000001,
+    "other": 23.75044000000004
+   }
+  }
+ ]
+}
