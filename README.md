@@ -63,7 +63,7 @@ Row group skipping changes nothing here: TPC-H orders are not sorted by date, so
   <img src="docs/charts/threads-light.svg" alt="Speedup of five TPC-H queries from one thread to all, against ideal scaling">
 </picture>
 
-The numbers behind the charts are in [bench/results](bench/results), with hardware, versions, settings and compiler flags. They are derived from TPC-H and are not official TPC-H results.
+The numbers behind the charts are in [bench/results](bench/results), with hardware, versions, settings and compiler flags. They are derived from TPC-H, are not official TPC-H results and cannot be compared with those.
 
 ## Build
 
@@ -91,3 +91,7 @@ scripts/build_deps.sh release      # pinned Arrow, DuckDB, libpg_query, doctest;
 cmake --preset release && cmake --build --preset release -j
 ctest --preset release
 ```
+
+## License
+
+[MIT](LICENSE). The queries in `bench/queries` come from DuckDB and keep [its notice](bench/queries/LICENSE). The libraries that `scripts/build_deps.sh` downloads are not part of this repository and have licenses of their own.

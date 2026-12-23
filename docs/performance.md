@@ -15,7 +15,7 @@ TPC-H at scale factor 1, 8 threads, no memory limit; same files, threads and res
 | Q18 | warm | 0.287 (0.246–0.312) | 0.162 (0.151–0.216) | 1.8 |
 | Q18 | cold | 0.329 (0.316–0.347) | 0.206 (0.193–0.253) | 1.6 |
 
-These figures are derived from TPC-H and are not official TPC-H results. Other programs, a browser among them, used 1.4 to 1.9 of the 16 hardware threads (recorded in every file of [bench/results](../bench/results)). Both engines ran alternately. Medians still move by 10 to 20% from one run to the next, and more for Q18: its ratio is 1.8 here and 1.2 in the measurement with memory limits below.
+These figures are derived from TPC-H, are not official TPC-H results and cannot be compared with those. Other programs, a browser among them, used 1.4 to 1.9 of the 16 hardware threads (recorded in every file of [bench/results](../bench/results)). Both engines ran alternately. Medians still move by 10 to 20% from one run to the next, and more for Q18: its ratio is 1.8 here and 1.2 in the measurement with memory limits below.
 
 Without a memory limit DuckDB is faster on Q1 and Q18. On Q3, Q5 and Q6 the two are about even, with the files in the cache or not. The profiles below add up the time of each kind of operator on one thread, from `EXPLAIN ANALYZE` of both engines.
 
