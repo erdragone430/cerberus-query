@@ -26,6 +26,7 @@ prefix=$deps/$variant
 stamp=$prefix/.done-arrow$ARROW-duckdb$DUCKDB-pg$PG_QUERY-doctest$DOCTEST
 [[ -f $stamp ]] && { echo "deps ($variant) up to date"; exit 0; }
 work=$deps/build-$variant
+echo "building the dependencies ($variant), mostly Arrow, once; this takes several minutes (log: $work/arrow.log)"
 rm -rf "$prefix" "$work"
 mkdir -p "$prefix/include" "$prefix/lib" "$work"
 

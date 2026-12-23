@@ -52,6 +52,8 @@ $ build/release/cerberus --data data/tpch-sf0.3 --memory-limit 8MB --threads 2 \
   <img src="docs/charts/rules-light.svg" alt="Time of TPC-H query 5 with each optimizer rule turned off">
 </picture>
 
+Row group skipping changes nothing here: TPC-H orders are not sorted by date, so every row group may hold matching rows. A filter on `l_orderkey < 100000` reads 1 of 49.
+
 ## Threads
 
 <picture>
