@@ -1,0 +1,2 @@
+# DuckDB is a prebuilt binary TSan cannot see into; it is only the reference.
+called_from_lib:libduckdb.so

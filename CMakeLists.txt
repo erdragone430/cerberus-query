@@ -1,0 +1,56 @@
+cmake_minimum_required(VERSION 3.28)
+project(cerberus_query CXX C)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS ON) # __int128
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+
+set(CQ_SANITIZE "" CACHE STRING "Value for -fsanitize=")
+set(CQ_DEPS "release" CACHE STRING "Dependency variant in .deps/")
+set(deps ${CMAKE_SOURCE_DIR}/.deps/${CQ_DEPS})
+if(NOT EXISTS ${deps}/lib/libparquet.a)
+  message(FATAL_ERROR "Run scripts/build_deps.sh ${CQ_DEPS} first")
+endif()
+list(APPEND CMAKE_PREFIX_PATH ${deps})
+
+find_package(Threads REQUIRED)
+find_package(Parquet REQUIRED CONFIG)
+
+add_compile_options(-Wall -Wextra -Werror -march=x86-64-v3)
+if(CQ_SANITIZE)
+  add_compile_options(-fsanitize=${CQ_SANITIZE} -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=${CQ_SANITIZE})
+endif()
+
+file(GLOB engine_sources CONFIGURE_DEPENDS src/*.cpp src/*/*.cpp)
+add_library(cerberus STATIC ${engine_sources})
+target_include_directories(cerberus PUBLIC include src)
+target_include_directories(cerberus SYSTEM PUBLIC ${deps}/include)
+target_link_libraries(cerberus PUBLIC Parquet::parquet_static ${deps}/lib/libpg_query.a Threads::Threads)
+
+add_library(duckdb SHARED IMPORTED)
+set_target_properties(duckdb PROPERTIES IMPORTED_LOCATION ${deps}/lib/libduckdb.so)
+
+add_library(reference STATIC tests/support/reference.cpp)
+target_include_directories(reference PUBLIC tests)
+target_link_libraries(reference PUBLIC cerberus duckdb)
+
+add_executable(tpch_gen tools/tpch_gen.cpp)
+target_link_libraries(tpch_gen reference)
+
+enable_testing()
+file(GLOB test_sources CONFIGURE_DEPENDS tests/*.cpp)
+add_executable(unit_tests ${test_sources})
+target_link_libraries(unit_tests reference)
+target_compile_definitions(unit_tests PRIVATE CQ_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+
+add_test(NAME tpch_data COMMAND tpch_gen 0.01 ${CMAKE_SOURCE_DIR}/data/tpch-sf0.01)
+set_tests_properties(tpch_data PROPERTIES FIXTURES_SETUP tpch)
+
+# One ctest entry per area, so that they run at the same time.
+foreach(area memory types vector expr scan agg tpch)
+  add_test(NAME ${area} COMMAND unit_tests "-tc=${area}:*")
+  set_tests_properties(${area} PROPERTIES FIXTURES_REQUIRED tpch)
+endforeach()

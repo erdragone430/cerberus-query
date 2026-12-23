@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 3 * * *"
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [release, asan]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .deps
+          key: deps-release-${{ hashFiles('scripts/build_deps.sh') }}
+      - run: sudo apt-get update && sudo apt-get install -y g++-13=13.3.0-6ubuntu2~24.04.2 cmake make curl
+      - run: scripts/ci.sh ${{ matrix.preset }}
