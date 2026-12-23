@@ -164,6 +164,26 @@ uint32_t RowLayout::match(const Vector* keys, size_t num_keys, const uint32_t* r
   return n;
 }
 
+RowDecoder::RowDecoder(const RowLayout& layout, MemoryClient& client, uint32_t capacity) : layout_(layout) {
+  for (size_t c = 0; c < layout.num_columns(); ++c) columns_.emplace_back(client, layout.type(c), capacity);
+  batch_.columns.resize(columns_.size());
+}
+
+size_t RowDecoder::memory(const RowLayout& layout, uint32_t capacity) {
+  size_t bytes = 0;
+  for (size_t c = 0; c < layout.num_columns(); ++c) bytes += VectorBuffer::memory(layout.type(c), capacity);
+  return bytes;
+}
+
+Batch& RowDecoder::load(const char* const* rows, uint32_t n) {
+  for (size_t c = 0; c < columns_.size(); ++c) {
+    batch_.columns[c] = columns_[c].view(layout_.gather(c, rows, n, nullptr, columns_[c]));
+  }
+  batch_.sel = nullptr;
+  batch_.rows = batch_.active = n;
+  return batch_;
+}
+
 size_t RowStore::bytes() const {
   size_t b = 0;
   for (const auto& c : chunks_) b += c.memory.size();

@@ -12,6 +12,7 @@ namespace cq {
 struct BoundStatement {
   PlanPtr plan;
   bool explain = false;
+  bool analyze = false;  // EXPLAIN ANALYZE: run the query, too
 };
 
 using TableLookup = std::function<std::shared_ptr<const ParquetTable>(const std::string&)>;

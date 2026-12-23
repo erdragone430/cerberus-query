@@ -17,16 +17,20 @@
 
 #include "common/vector.h"
 #include "memory/memory_manager.h"
+#include "memory/spill_file.h"
 
 namespace cq {
 
 struct QueryContext {
-  explicit QueryContext(MemoryManager& m, uint32_t batch = 2048) : memory(m), batch_size(batch) {}
+  explicit QueryContext(MemoryManager& m, uint32_t batch = 2048, std::string spill_directory = {}, FaultInjection faults = {});
 
   MemoryManager& memory;
   uint32_t batch_size;
-  size_t chunk_size = 64 * 1024;  // largest regular row chunk, also the unit of spill I/O
+  size_t minimum_memory = 0;  // set by run_pipelines
+  size_t chunk_size;  // largest regular row chunk, also the unit of spill I/O
+  SpillFile spill;
   std::atomic<bool> cancelled{false};
+  bool measure_time = false;  // per operator
   // Memory can outlive the operator that reserved it (a sink's result), so the
   // counters it reports to live as long as the query.
   std::deque<OperatorStats> stats;
@@ -77,7 +81,10 @@ struct Pipeline {
   std::vector<OperatorPtr> operators;
 };
 
-// Runs one pipeline to completion.
-void run_pipeline(Pipeline& pipeline, QueryContext& context);
+// Runs the pipelines in order. State that one pipeline leaves for a later one
+// (hash tables, groups, sorted runs) holds no guarantee, but what the pipelines
+// need to make progress is guaranteed from the start, so that state can never
+// starve them. Reduces the batch size if that need is large for the limit.
+void run_pipelines(std::vector<Pipeline>& pipelines, QueryContext& context);
 
 }  // namespace cq

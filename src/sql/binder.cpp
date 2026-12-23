@@ -719,7 +719,11 @@ BoundStatement bind_sql(const std::string& sql, const TableLookup& tables) {
   BoundStatement out;
   if (is(n, PG_QUERY__NODE__NODE_EXPLAIN_STMT)) {
     out.explain = true;
-    if (n->explain_stmt->n_options > 0) unsupported("this EXPLAIN option");
+    for (size_t i = 0; i < n->explain_stmt->n_options; ++i) {
+      const auto* option = n->explain_stmt->options[i]->def_elem;
+      if (std::string_view(option->defname) != "analyze" || option->arg != nullptr) unsupported("this EXPLAIN option");
+      out.analyze = true;
+    }
     n = n->explain_stmt->query;
   }
   if (!is(n, PG_QUERY__NODE__NODE_SELECT_STMT)) unsupported("a statement other than SELECT");

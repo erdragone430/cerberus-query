@@ -100,7 +100,7 @@ size_t ParquetTable::decode_memory(const std::vector<int>& columns) const {
       // Worst case: the chunk is a single page, held compressed and
       // decompressed at once, plus decoder state and the read buffer.
       total += static_cast<size_t>(std::max<int64_t>(chunk->total_compressed_size(), 0) +
-                                   std::max<int64_t>(chunk->total_uncompressed_size(), 0)) + 48 * 1024;
+                                   std::max<int64_t>(chunk->total_uncompressed_size(), 0)) + 36 * 1024;
     }
     most = std::max(most, total);
   }

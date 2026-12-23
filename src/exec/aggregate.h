@@ -6,6 +6,7 @@
 
 #include "exec/operator.h"
 #include "exec/row_store.h"
+#include "exec/spill.h"
 
 namespace cq {
 
@@ -21,14 +22,6 @@ struct AggSpec {
 // Throws InvalidSql when fn does not accept the type.
 void check_aggregate(AggFn fn, Type arg);
 const char* to_string(AggFn fn);
-
-inline constexpr int kPartitionBits = 4;
-inline constexpr size_t kPartitions = size_t{1} << kPartitionBits;
-// Each level of recursive partitioning consumes the next hash bits from the top.
-inline constexpr int kMaxDepth = 64 / kPartitionBits - 1;
-inline size_t partition_of(uint64_t hash, int depth) {
-  return (hash >> (64 - kPartitionBits * (depth + 1))) & (kPartitions - 1);
-}
 
 // Keys and aggregate states as one row layout, plus the kernels on them.
 class GroupLayout {
@@ -57,27 +50,33 @@ class GroupLayout {
   RowLayout rows_;
 };
 
-// One hash partition of the groups.
+// One hash partition of the groups. Part of it may be on disk: rows with
+// partial states, among which a group can appear many times.
 struct GroupPartition {
   RowStore rows;
+  SpillStream spilled;
   Buffer slots;       // open addressing: 48-bit pointer | 16-bit tag, 0 = empty
   size_t groups = 0;  // live rows
   size_t bytes() const { return rows.bytes() + slots.size(); }
-  void clear();
+  void clear();  // of what is in memory
 };
 
 // The aggregation of one thread (or of one partition during the final merge).
 class GroupTable {
  public:
-  // `depth` selects the hash bits that partition the groups.
-  GroupTable(const GroupLayout& layout, QueryContext& context, MemoryClient& client, int depth);
+  GroupTable(const GroupLayout& layout, QueryContext& context, MemoryClient& client, OperatorStats& stats);
+  // Selects the hash bits that partition the groups. Only while empty.
+  void set_depth(int depth) { depth_ = depth; }
 
   // Aggregates the selected rows of a batch.
   void add(const Batch& batch, const std::vector<int>& key_columns);
+  // Allocates what merge() needs.
+  void prepare_merge();
   // Merges rows with partial states, at most batch_size of them.
   void merge(const char* const* rows, uint32_t n);
 
   std::array<GroupPartition, kPartitions>& partitions() { return partitions_; }
+  void spill_partition(GroupPartition& p);
 
  private:
   // The rows of the current call that have a group, and that group.
@@ -94,12 +93,13 @@ class GroupTable {
   bool grow(GroupPartition& p);
   template <class Candidate>
   bool make_room(size_t agg, uint32_t k, Candidate& candidate);
-  bool evict();
+  bool evict(bool all);
 
   const GroupLayout& layout_;
   QueryContext& context_;
   MemoryClient& client_;
-  const int depth_;
+  OperatorStats& stats_;
+  int depth_ = 0;
   std::array<GroupPartition, kPartitions> partitions_;
 
   std::vector<Vector> keys_;             // of the current call
@@ -123,7 +123,7 @@ class GroupTable {
 class GroupEmitter {
  public:
   GroupEmitter(const GroupLayout& layout, MemoryClient& client, uint32_t capacity);
-  void emit(const RowStore& rows, Next& next);
+  void emit(RowStore& rows, Next& next);  // frees them
   void emit_empty_group(Next& next);  // aggregates over no input
 
  private:
@@ -143,6 +143,7 @@ struct AggregateState {
   std::vector<int> key_columns;
   std::unique_ptr<MemoryClient> client;  // owns the groups between the two pipelines
   std::array<std::vector<RowStore>, kPartitions> partitions;
+  std::array<std::vector<SpillStream>, kPartitions> spilled;
 };
 
 class AggregateSink final : public Operator {
@@ -150,6 +151,7 @@ class AggregateSink final : public Operator {
   AggregateSink(QueryContext& context, std::shared_ptr<AggregateState> state)
       : Operator(context, "Aggregate"), context_(context), state_(std::move(state)) {}
   std::unique_ptr<LocalState> make_local(MemoryClient& client) override;
+  size_t dynamic_minimum() const override { return 4 * context_.chunk_size; }
   void push(Batch& batch, LocalState& local, Next& next) override;
   void flush(LocalState& local) override;
 
@@ -164,12 +166,14 @@ class AggregateSource final : public Operator {
   AggregateSource(QueryContext& context, std::shared_ptr<AggregateState> state)
       : Operator(context, "Groups"), context_(context), state_(std::move(state)) {}
   std::unique_ptr<LocalState> make_local(MemoryClient& client) override;
-  size_t prepare_drain() override { return kPartitions; }
+  size_t dynamic_minimum() const override { return 6 * context_.chunk_size; }
+  size_t prepare_drain() override;
   void drain(size_t task, LocalState& local, Next& next) override;
 
  private:
   QueryContext& context_;
   std::shared_ptr<AggregateState> state_;
+  std::vector<size_t> order_;  // of the partitions
 };
 
 }  // namespace cq

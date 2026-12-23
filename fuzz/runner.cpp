@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
+#include <sstream>
 
 namespace cq::fuzz {
 namespace {
@@ -21,29 +22,66 @@ std::vector<ref::OrderKey> order_keys(const Query& q) {
 }  // namespace
 
 std::optional<Failure> Runner::run(const Case& c, Totals& totals) {
+  db_.run(c.create_sql());
+  std::vector<std::pair<std::string, std::string>> copy_options;
+  for (const auto& t : c.tables) {
+    db_.append(t.name, t.rows);
+    copy_options.emplace_back(t.name, t.copy_options);
+  }
+  for (size_t n = 2; n <= c.query.from.size(); ++n) {
+    const std::string limited = "(SELECT 1" + c.join_prefix(n) + " LIMIT " + std::to_string(kMaxRows + 1) + ")";
+    try {
+      if (db_.query("SELECT count(*) FROM " + limited)[0][0].i <= kMaxRows) continue;
+    } catch (const std::exception&) {
+      break;  // check() finds out why
+    }
+    ++totals.cases;
+    ++totals.skipped;
+    return std::nullopt;
+  }
+  return check(copy_options, c.sql(), order_keys(c.query), c.configs, c.headroom, totals);
+}
+
+std::optional<Failure> Runner::replay(const std::string& script, Totals& totals) {
+  const size_t query = script.find("-- query\n");
+  if (query == std::string::npos) throw std::runtime_error("no '-- query' line in the script");
+  std::vector<std::pair<std::string, std::string>> copy_options;
+  std::vector<ref::OrderKey> order;
+  std::vector<QueryConfig> configs;
+  std::istringstream lines(script.substr(0, query));
+  for (std::string line; std::getline(lines, line);) {
+    std::istringstream words(line);
+    std::string dashes, what;
+    words >> dashes >> what;
+    std::string rest;
+    if (what == "settings:" && std::getline(words, rest)) configs.push_back(parse_config(rest));
+    if (what == "copy") {
+      std::string table;
+      words >> table >> std::ws;
+      std::getline(words, rest);
+      copy_options.emplace_back(table, rest);
+    }
+    if (what == "order") {
+      for (std::string column, direction; words >> column >> direction;) order.push_back({std::stoul(column), direction == "desc"});
+    }
+  }
+  db_.run(script.substr(0, query));
+  std::string sql = script.substr(query + 9);
+  sql.erase(sql.find_last_of(';'));
+  return check(copy_options, sql, order, configs, {}, totals);
+}
+
+std::optional<Failure> Runner::check(const std::vector<std::pair<std::string, std::string>>& copy_options, const std::string& sql,
+                                     const std::vector<ref::OrderKey>& order, const std::vector<QueryConfig>& configs,
+                                     const std::vector<double>& headroom, Totals& totals) {
   namespace fs = std::filesystem;
   fs::remove_all(directory_);
-  fs::create_directories(directory_);
+  const std::string spill = directory_ + "/spill";
+  fs::create_directories(spill);
   ++totals.cases;
-  ref::DuckDb& db = db_;
-  db.run(c.create_sql());
-  Engine engine;
-  for (const auto& t : c.tables) {
-    db.append(t.name, t.rows);
-    const std::string path = directory_ + "/" + t.name + ".parquet";
-    db.run("COPY " + t.name + " TO '" + path + "' (FORMAT parquet, " + t.copy_options + ")");
-    engine.register_table(t.name, path);
-  }
   ref::Rows expected;
   try {
-    for (size_t n = 2; n <= c.query.from.size(); ++n) {
-      const std::string limited = "(SELECT 1" + c.join_prefix(n) + " LIMIT " + std::to_string(kMaxRows + 1) + ")";
-      if (db.query("SELECT count(*) FROM " + limited)[0][0].i > kMaxRows) {
-        ++totals.skipped;
-        return std::nullopt;
-      }
-    }
-    expected = db.query(c.sql());
+    expected = db_.query(sql);
   } catch (const std::exception& e) {
     const std::string message = e.what();
     // Overflow is data-dependent and may be raised for rows we never evaluate.
@@ -52,25 +90,63 @@ std::optional<Failure> Runner::run(const Case& c, Totals& totals) {
       ++totals.skipped;
       return std::nullopt;
     }
-    return Failure{"generator", "DuckDB rejects the query: " + message, c.configs.empty() ? QueryConfig{} : c.configs[0]};
+    return Failure{"generator", "DuckDB rejects the query: " + message, configs.empty() ? QueryConfig{} : configs[0]};
   }
-  for (const auto& config : c.configs) {
+  Engine engine;
+  for (const auto& [table, options] : copy_options) {
+    const std::string path = directory_ + "/" + table + ".parquet";
+    db_.run("COPY " + table + " TO '" + path + "' (FORMAT parquet, " + options + ")");
+    engine.register_table(table, path);
+  }
+  for (size_t k = 0; k < configs.size(); ++k) {
+    QueryConfig config = configs[k];
+    config.spill_directory = spill;
+    if (k < headroom.size() && headroom[k] > 0) {
+      try {
+        QueryConfig unlimited = config;
+        unlimited.faults = {};
+        // The plan, and with it the minimum, depends on the rules.
+        const auto minimum = static_cast<double>(engine.query(sql, unlimited).minimum_memory);
+        config.memory_limit = static_cast<uint64_t>(minimum * headroom[k]);
+      } catch (const Error&) {
+        // The run below reports it.
+      }
+    }
     ++totals.runs;
+    totals.limited += config.memory_limit > 0;
+    std::optional<Failure> failure;
     try {
-      const auto result = engine.query(c.sql(), config);
-      const std::string difference = ref::compare(result.rows, expected, order_keys(c.query));
-      if (!difference.empty()) return Failure{"mismatch", difference, config};
+      const auto result = engine.query(sql, config);
+      const std::string difference = ref::compare(result.rows, expected, order);
+      if (!difference.empty()) failure = Failure{"mismatch", difference, config};
+      else if (config.memory_limit > 0 && result.peak_memory > config.memory_limit) {
+        failure = Failure{"limit", "peak memory " + std::to_string(result.peak_memory) + " exceeds the limit", config};
+      }
       totals.nonempty += !expected.empty();
+      totals.spilled += result.spilled_bytes > 0;
     } catch (const Error& e) {
       if (e.kind == ErrorKind::Execution) {
         // DuckDB found a result, so an overflow here needs an explanation: we
         // may evaluate a row that DuckDB's plan filtered out first.
         ++totals.engine_overflow;
-        continue;
+      } else if (e.kind == ErrorKind::OutOfMemory && (config.memory_limit > 0 || config.faults.refuse_reservation > 0)) {
+        ++totals.out_of_memory;
+        // Without an injected refusal, a query must complete from its minimum on
+        // (rows are short here).
+        if (config.faults.refuse_reservation == 0) {
+          QueryConfig unlimited = config;
+          unlimited.memory_limit = 0;
+          if (config.memory_limit >= engine.query(sql, unlimited).minimum_memory) failure = Failure{"minimum", e.what(), config};
+        }
+      } else if (e.kind == ErrorKind::Io && config.faults.spill_fail_after != UINT64_MAX) {
+        ++totals.io_errors;
+      } else {
+        const std::string kind = "error: " + std::string(e.what());
+        failure = Failure{kind.substr(0, kind.find('\'')), e.what(), config};
       }
-      std::string kind = "error: " + std::string(e.what());
-      return Failure{kind.substr(0, kind.find('\'')), e.what(), config};
     }
+    if (!failure && !fs::is_empty(spill)) failure = Failure{"leftover", "a spill file was left behind", config};
+    if (failure) return failure;
   }
   return std::nullopt;
 }
@@ -97,6 +173,7 @@ Case Runner::shrink(Case c, const Failure& failure, double max_seconds) {
   using Clock = std::chrono::steady_clock;
   const auto deadline = Clock::now() + std::chrono::duration<double>(max_seconds);
   c.configs = {failure.config};
+  c.headroom.clear();
   auto still_fails = [&](const Case& candidate) {
     if (Clock::now() > deadline) return false;
     Totals ignored;
@@ -175,13 +252,22 @@ Case Runner::shrink(Case c, const Failure& failure, double max_seconds) {
                       &OptimizerRules::join_order}) {
       if (!(c.configs[0].rules.*rule)) attempt([&](Case& x) { x.configs[0].rules.*rule = true; });
     }
+    if (c.configs[0].memory_limit > 0) attempt([](Case& x) { x.configs[0].memory_limit = 0; });
+    if (c.configs[0].faults.spill_fail_after != UINT64_MAX || c.configs[0].faults.refuse_reservation > 0) {
+      attempt([](Case& x) { x.configs[0].faults = {}; });
+    }
   }
   return c;
 }
 
 std::string to_script(const Case& c, const Failure& f, uint64_t seed) {
-  return "-- seed " + std::to_string(seed) + ": " + f.kind + "\n-- settings: " + to_string(c.configs[0]) + "\n" + c.create_sql() + c.insert_sql() +
-         "-- query\n" + c.sql() + ";\n";
+  std::string s = "-- seed " + std::to_string(seed) + ": " + f.kind + "\n-- settings: " + to_string(c.configs[0]) + "\n";
+  for (const auto& t : c.tables) s += "-- copy " + t.name + " " + t.copy_options + "\n";
+  const auto order = order_keys(c.query);
+  if (!order.empty()) s += "-- order";
+  for (const auto& k : order) s += " " + std::to_string(k.column) + (k.descending ? " desc" : " asc");
+  if (!order.empty()) s += "\n";
+  return s + c.create_sql() + c.insert_sql() + "-- query\n" + c.sql() + ";\n";
 }
 
 }  // namespace cq::fuzz

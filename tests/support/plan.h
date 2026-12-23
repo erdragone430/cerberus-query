@@ -35,9 +35,9 @@ struct Run {
   }
   template <class... Ops>
   void pipeline(Ops... ops) {
-    Pipeline p;
-    (p.operators.push_back(std::move(ops)), ...);
-    run_pipeline(p, context);
+    std::vector<Pipeline> p(1);
+    (p[0].operators.push_back(std::move(ops)), ...);
+    run_pipelines(p, context);
   }
 
   MemoryManager memory;

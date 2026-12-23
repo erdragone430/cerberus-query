@@ -105,6 +105,8 @@ class VectorBuffer {
         data_(client, width(phys(type)) * capacity),
         valid_(client, bitmap_words(capacity) * 8) {}
 
+  static size_t memory(Type type, uint32_t capacity) { return width(phys(type)) * capacity + bitmap_words(capacity) * 8; }
+
   Type type() const { return type_; }
   template <class T>
   T* as() const { return data_.as<T>(); }

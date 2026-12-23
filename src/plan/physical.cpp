@@ -193,10 +193,28 @@ std::string describe(const LogicalPlan& p) {
   return s;
 }
 
-void explain(const LogicalPlan& p, int depth, std::vector<std::string>& out) {
+std::string measured(const LogicalPlan& p) {
+  uint64_t time = 0, spilled = 0;
+  int64_t memory = 0;  // a node's operators run one after the other
+  std::string groups;
+  for (const OperatorStats* s : p.stats) {
+    time += s->time_ns;
+    spilled += s->spilled_bytes;
+    memory = std::max<int64_t>(memory, s->peak_memory);
+    if (s->row_groups > 0) {
+      groups = ", row groups " + std::to_string(s->row_groups_read) + " of " + std::to_string(s->row_groups);
+    }
+  }
+  char ms[32];
+  std::snprintf(ms, sizeof ms, "%.2f ms", static_cast<double>(time) / 1e6);
+  return "  [rows " + std::to_string(p.stats.back()->rows) + ", time " + ms + ", peak memory " +
+         format_bytes(static_cast<uint64_t>(memory)) + ", spilled " + format_bytes(spilled) + groups + "]";
+}
+
+void explain(const LogicalPlan& p, int depth, bool analyze, std::vector<std::string>& out) {
   out.push_back(std::string(static_cast<size_t>(depth) * 2, ' ') + describe(p) + "  (~" +
-                std::to_string(std::llround(p.estimated_rows)) + " rows)");
-  for (const auto& c : p.children) explain(*c, depth + 1, out);
+                std::to_string(std::llround(p.estimated_rows)) + " rows)" + (analyze ? measured(p) : ""));
+  for (const auto& c : p.children) explain(*c, depth + 1, analyze, out);
 }
 
 }  // namespace
@@ -210,9 +228,9 @@ std::vector<Pipeline> build_pipelines(LogicalPlan& plan, QueryContext& context, 
   return pipelines;
 }
 
-std::vector<std::string> explain(const LogicalPlan& plan) {
+std::vector<std::string> explain(const LogicalPlan& plan, bool analyze) {
   std::vector<std::string> out;
-  explain(plan, 0, out);
+  explain(plan, 0, analyze, out);
   return out;
 }
 

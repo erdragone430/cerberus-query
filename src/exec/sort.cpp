@@ -73,63 +73,182 @@ void RowComparator::prefixes(const Vector* columns, const uint32_t* rows, uint32
   });
 }
 
+uint64_t SortState::keep() const {
+  constexpr uint64_t kAll = std::numeric_limits<uint64_t>::max();
+  if (!limit || *limit > kAll - offset) return kAll;
+  return *limit == 0 ? 0 : *limit + offset;
+}
+
 namespace {
 
 struct SortLocal final : LocalState {
-  SortLocal(QueryContext& context, const SortState& state, MemoryClient& client)
-      : client(client), scratch(client, size_t{context.batch_size} * (2 * 8 + 2 * 4)) {
+  SortLocal(QueryContext& context, const SortState& state, MemoryClient& client, OperatorStats& stats)
+      : client(client), state(state), chunk_size(context.chunk_size), scratch(client, size_t{context.batch_size} * (2 * 8 + 2 * 4)),
+        writer(context, client, stats) {
     const size_t n = context.batch_size;
     prefixes = scratch.as<uint64_t>();
     ptrs = reinterpret_cast<char**>(prefixes + n);
     rows = reinterpret_cast<uint32_t*>(ptrs + n);
     sizes = rows + n;
     run.rows = RowStore(client, context.chunk_size);
-    (void)state;
   }
 
   SortEntry* entries() const { return run.entries.as<SortEntry>(); }
+  auto less() const {
+    return [this](const SortEntry& a, const SortEntry& b) { return state.less(a, b); };
+  }
 
-  bool room_for_entries(size_t extra) {
-    const size_t need = (run.count + extra) * sizeof(SortEntry);
-    if (need <= run.entries.size()) return true;
-    auto bigger = Buffer::try_allocate(client, std::max(need, run.entries.size() * 2));
-    if (!bigger) bigger = Buffer::try_allocate(client, need);
-    if (!bigger) return false;
-    if (run.count > 0) std::memcpy(bigger->data(), run.entries.data(), run.count * sizeof(SortEntry));
-    run.entries = std::move(*bigger);
-    return true;
+  // Makes room for up to `wanted` more entries; returns how many there is room for.
+  size_t room_for_entries(size_t wanted) {
+    const size_t need = (run.count + wanted) * sizeof(SortEntry);
+    if (need > run.entries.size()) {
+      for (const size_t bytes : {std::max(need, run.entries.size() * 2), need, RowStore::kMinChunk}) {
+        if (bytes <= run.entries.size()) break;
+        auto bigger = Buffer::try_allocate(client, bytes);
+        if (!bigger) continue;
+        if (run.count > 0) std::memcpy(bigger->data(), run.entries.data(), run.count * sizeof(SortEntry));
+        run.entries = std::move(*bigger);
+        break;
+      }
+    }
+    return std::min(wanted, run.entries.size() / sizeof(SortEntry) - run.count);
+  }
+
+  void sort() { std::sort(entries(), entries() + run.count, less()); }
+
+  // Writes the rows in memory to disk, sorted.
+  void spill_run(uint64_t keep) {
+    sort();
+    if (run.count >= keep) cutoff = std::min(cutoff, entries()[run.count - 1].prefix);
+    for (size_t i = 0; i < run.count; ++i) writer.add(entries()[i].row);
+    spilled.push_back(writer.finish());
+    run.rows.clear();
+    run.entries = Buffer();
+    run.count = 0;
+  }
+
+  // Top-N leaves the rows it dropped behind as garbage. Copies the survivors
+  // once they are the minority, if there is memory for that.
+  void compact() {
+    if (run.rows.rows() <= 2 * run.count + 1024) return;
+    RowStore fresh(client, chunk_size);
+    auto moved = Buffer::try_allocate(client, run.count * sizeof(SortEntry));
+    if (!moved) return;
+    auto* to = moved->as<SortEntry>();
+    for (size_t i = 0; i < run.count; ++i) {
+      const SortEntry& e = entries()[i];
+      const uint32_t size = row::size(e.row);
+      char* r = fresh.try_append(size);
+      if (r == nullptr) return;
+      std::memcpy(r, e.row, size);
+      to[i] = {e.prefix, r};
+    }
+    std::memcpy(run.entries.data(), to, run.count * sizeof(SortEntry));
+    run.rows = std::move(fresh);
   }
 
   MemoryClient& client;
+  const SortState& state;
+  const size_t chunk_size;
   Buffer scratch;
   uint64_t* prefixes;
   char** ptrs;
   uint32_t* rows;
   uint32_t* sizes;
   SortRun run;
+  OrderedSpillWriter writer;
+  std::vector<SpillStream> spilled;
+  uint64_t cutoff = std::numeric_limits<uint64_t>::max();  // rows with a larger prefix cannot make the top N
 };
 
 struct MergeLocal final : LocalState {
   MergeLocal(QueryContext& context, const SortState& state, MemoryClient& client)
-      : ptrs(client, context.batch_size * sizeof(char*)) {
-    for (size_t c = 0; c < state.layout.num_columns(); ++c) columns.emplace_back(client, state.layout.type(c), context.batch_size);
-    out.columns.resize(columns.size());
-  }
+      : client(client), ptrs(client, context.batch_size * sizeof(char*)), decoder(state.layout, client, context.batch_size) {}
+  MemoryClient& client;
   Buffer ptrs;
-  std::vector<VectorBuffer> columns;
-  Batch out;
+  RowDecoder decoder;
 };
+
+// Walks one sorted run, in memory or on disk.
+class Cursor {
+ public:
+  explicit Cursor(const SortRun& run) : at_(run.entries.as<SortEntry>()), end_(at_ + run.count) {
+    if (at_ != end_) head = *at_;
+  }
+  Cursor(const SpillStream& stream, QueryContext& context, Buffer chunk) : chunk_(std::move(chunk)) {
+    reader_.emplace(stream, context, true);
+    if (reader_->next_bytes() > 0) load();
+  }
+  bool empty() const { return head.row == nullptr; }
+
+  // Steps to the next row. Calls before_reload() if that overwrites the
+  // memory of rows already visited.
+  template <class F>
+  void advance(F&& before_reload) {
+    if (!reader_) {
+      head = ++at_ == end_ ? SortEntry{0, nullptr} : *at_;
+      return;
+    }
+    next_ += row::size(next_);
+    if (next_ < stop_) {
+      head = {row::hash(next_), next_};
+    } else if (reader_->next_bytes() > 0) {
+      before_reload();
+      load();
+    } else {
+      head = {0, nullptr};
+    }
+  }
+
+  SortEntry head{0, nullptr};
+
+ private:
+  void load() {
+    const size_t bytes = reader_->next_bytes();
+    reader_->read(chunk_.data());
+    next_ = chunk_.data() + RowChunk::kHeader;
+    stop_ = chunk_.data() + bytes;
+    head = {row::hash(next_), next_};
+  }
+
+  const SortEntry* at_ = nullptr;
+  const SortEntry* end_ = nullptr;
+  std::optional<SpillReader> reader_;
+  Buffer chunk_;
+  char* next_ = nullptr;
+  char* stop_ = nullptr;
+};
+
+using Cursors = std::vector<std::unique_ptr<Cursor>>;
+
+// Calls on_row(row) in sorted order until it returns false. Rows stay valid
+// until before_reload() was called.
+template <class OnRow, class BeforeReload>
+void merge(const SortState& state, Cursors& cursors, OnRow on_row, BeforeReload before_reload) {
+  std::erase_if(cursors, [](const auto& c) { return c->empty(); });
+  const auto later = [&](const auto& a, const auto& b) { return state.less(b->head, a->head); };
+  std::make_heap(cursors.begin(), cursors.end(), later);
+  while (!cursors.empty()) {
+    std::pop_heap(cursors.begin(), cursors.end(), later);
+    Cursor& c = *cursors.back();
+    if (!on_row(c.head.row)) return;
+    c.advance(before_reload);
+    if (c.empty()) {
+      before_reload();  // its last rows may still be in use
+      cursors.pop_back();
+    } else {
+      std::push_heap(cursors.begin(), cursors.end(), later);
+    }
+  }
+}
 
 }  // namespace
 
 SortSink::SortSink(QueryContext& context, std::shared_ptr<SortState> state)
-    : Operator(context, "Sort"), context_(context), state_(std::move(state)), keep_(std::numeric_limits<uint64_t>::max()) {
-  if (state_->limit && *state_->limit <= keep_ - state_->offset) keep_ = *state_->limit + state_->offset;
-  if (state_->limit && *state_->limit == 0) keep_ = 0;
-}
+    : Operator(context, "Sort"), context_(context), state_(std::move(state)), keep_(state_->keep()) {}
 
 std::unique_ptr<LocalState> SortSink::make_local(MemoryClient& client) {
-  return std::make_unique<SortLocal>(context_, *state_, client);
+  return std::make_unique<SortLocal>(context_, *state_, client, stats);
 }
 
 void SortSink::push(Batch& batch, LocalState& local, Next&) {
@@ -138,11 +257,10 @@ void SortSink::push(Batch& batch, LocalState& local, Next&) {
   uint32_t n = batch.active;
   for (uint32_t k = 0; k < n; ++k) l.rows[k] = batch.row(k);
   state_->comparator.prefixes(batch.columns.data(), l.rows, n, l.prefixes);
-  auto less = [&](const SortEntry& a, const SortEntry& b) { return state_->less(a, b); };
 
-  if (l.run.count >= keep_) {
-    // Top-N: most rows lose against the worst row kept so far on the prefix.
-    const uint64_t worst = l.entries()[0].prefix;
+  // Top-N: most rows lose against the worst row kept so far on the prefix.
+  const uint64_t worst = l.run.count >= keep_ ? std::min(l.cutoff, l.entries()[0].prefix) : l.cutoff;
+  if (worst != std::numeric_limits<uint64_t>::max()) {
     uint32_t kept = 0;
     for (uint32_t k = 0; k < n; ++k) {
       l.rows[kept] = l.rows[k];
@@ -153,96 +271,115 @@ void SortSink::push(Batch& batch, LocalState& local, Next&) {
     if (n == 0) return;
   }
   state_->layout.sizes(batch.columns.data(), batch.columns.size(), l.rows, n, l.sizes);
-  bool ok = l.room_for_entries(std::min<uint64_t>(n, keep_ - l.run.count));
-  for (uint32_t k = 0; k < n && ok; ++k) ok = (l.ptrs[k] = l.run.rows.try_append(l.sizes[k])) != nullptr;
-  if (!ok) throw Error(ErrorKind::OutOfMemory, "out of memory: sort");
-  state_->layout.scatter(batch.columns.data(), batch.columns.size(), l.rows, l.prefixes, l.sizes, l.ptrs, n);
-
-  SortEntry* e = l.entries();
-  for (uint32_t k = 0; k < n; ++k) {
-    const SortEntry entry{l.prefixes[k], l.ptrs[k]};
-    if (l.run.count < keep_) {
-      e[l.run.count++] = entry;
-      if (l.run.count == keep_) std::make_heap(e, e + l.run.count, less);
-    } else if (less(entry, e[0])) {
-      std::pop_heap(e, e + l.run.count, less);
-      row::set_flag(e[l.run.count - 1].row, row::kDead);
-      e[l.run.count - 1] = entry;
-      std::push_heap(e, e + l.run.count, less);
-    } else {
-      row::set_flag(entry.row, row::kDead);
+  for (uint32_t from = 0; from < n;) {
+    // Rows [from, end) get memory; the heap needs no more entries once full.
+    const uint64_t open = keep_ - l.run.count;
+    const size_t entries = l.room_for_entries(std::min<uint64_t>(n - from, open));
+    const uint32_t most = entries == open ? n : from + static_cast<uint32_t>(entries);
+    uint32_t end = from;
+    while (end < most && (l.ptrs[end] = l.run.rows.try_append(l.sizes[end])) != nullptr) ++end;
+    state_->layout.scatter(batch.columns.data(), batch.columns.size(), l.rows + from, l.prefixes + from, l.sizes + from,
+                           l.ptrs + from, end - from);
+    SortEntry* e = l.entries();
+    for (; from < end; ++from) {
+      const SortEntry entry{l.prefixes[from], l.ptrs[from]};
+      if (l.run.count < keep_) {
+        e[l.run.count++] = entry;
+        if (l.run.count == keep_) std::make_heap(e, e + l.run.count, l.less());
+      } else if (state_->less(entry, e[0])) {
+        std::pop_heap(e, e + l.run.count, l.less());
+        row::set_flag(e[l.run.count - 1].row, row::kDead);
+        e[l.run.count - 1] = entry;
+        std::push_heap(e, e + l.run.count, l.less());
+      } else {
+        row::set_flag(entry.row, row::kDead);
+      }
     }
-  }
-  // Rows pushed out of the heap leave garbage behind. Copy the survivors once
-  // they are the minority; if there is no memory for that, carry on without.
-  if (l.run.rows.rows() > 2 * l.run.count + 1024) {
-    RowStore fresh(l.client, context_.chunk_size);
-    std::vector<char*> moved;
-    for (size_t i = 0; i < l.run.count; ++i) {
-      const uint32_t size = row::size(e[i].row);
-      char* r = fresh.try_append(size);
-      if (r == nullptr) return;
-      std::memcpy(r, e[i].row, size);
-      moved.push_back(r);
+    if (from == n) break;
+    if (l.run.count == 0) {
+      throw Error(ErrorKind::OutOfMemory, "out of memory: one row does not fit in " + format_bytes(context_.memory.limit()));
     }
-    for (size_t i = 0; i < l.run.count; ++i) e[i].row = moved[i];
-    l.run.rows = std::move(fresh);
+    l.spill_run(keep_);
   }
+  l.compact();
 }
 
 void SortSink::flush(LocalState& local) {
   auto& l = static_cast<SortLocal&>(local);
-  if (l.run.count == 0) return;
-  std::sort(l.entries(), l.entries() + l.run.count, [&](const SortEntry& a, const SortEntry& b) { return state_->less(a, b); });
+  if (l.run.count > 0) l.sort();
   std::lock_guard lock(mutex_);
   if (!state_->client) state_->client = std::make_unique<MemoryClient>(context_.memory, &stats);
-  if (!l.run.rows.try_transfer(*state_->client) || !l.run.entries.try_transfer(*state_->client)) {
-    throw Error(ErrorKind::OutOfMemory, "out of memory: sort");
+  if (l.run.count > 0) {
+    if (l.run.rows.try_transfer(*state_->client) && l.run.entries.try_transfer(*state_->client)) {
+      state_->runs.push_back(std::move(l.run));
+    } else {
+      l.spill_run(keep_);
+    }
   }
-  state_->runs.push_back(std::move(l.run));
+  state_->spilled.insert(state_->spilled.end(), l.spilled.begin(), l.spilled.end());
 }
 
 std::unique_ptr<LocalState> SortSource::make_local(MemoryClient& client) {
   return std::make_unique<MergeLocal>(context_, *state_, client);
 }
 
+// Opens the runs, shortest first. If there is no memory for all of them, opens
+// as many as possible (`some`) or none, and returns false.
+static bool open_runs(SortState& state, QueryContext& context, MemoryClient& client, bool some, Cursors& out) {
+  std::sort(state.spilled.begin(), state.spilled.end(), [](const auto& a, const auto& b) { return a.bytes < b.bytes; });
+  size_t opened = 0;
+  std::vector<Buffer> chunks;
+  for (; opened < state.spilled.size(); ++opened) {
+    auto chunk = Buffer::try_allocate(client, state.spilled[opened].largest);
+    if (!chunk) break;
+    chunks.push_back(std::move(*chunk));
+  }
+  if (opened < state.spilled.size() && !some) return false;
+  for (const auto& r : state.runs) out.push_back(std::make_unique<Cursor>(r));
+  for (size_t i = 0; i < opened; ++i) out.push_back(std::make_unique<Cursor>(state.spilled[i], context, std::move(chunks[i])));
+  return opened == state.spilled.size();
+}
+
 void SortSource::drain(size_t, LocalState& local, Next& next) {
   auto& l = static_cast<MergeLocal&>(local);
+  Cursors cursors;
+  while (!open_runs(*state_, context_, l.client, false, cursors)) {
+    // Too many runs: merge some of them into one and try again.
+    OrderedSpillWriter writer(context_, l.client, stats);
+    open_runs(*state_, context_, l.client, true, cursors);
+    const size_t from_disk = cursors.size() - state_->runs.size();
+    if (cursors.size() < 2 && state_->runs.empty()) {
+      throw Error(ErrorKind::OutOfMemory, "out of memory: merging two sorted runs needs more than " + format_bytes(context_.memory.limit()));
+    }
+    uint64_t left = state_->keep();
+    merge(*state_, cursors, [&](const char* row) {
+      writer.add(row);
+      return --left > 0;
+    }, [] {});
+    cursors.clear();
+    state_->runs.clear();
+    state_->spilled.erase(state_->spilled.begin(), state_->spilled.begin() + static_cast<std::ptrdiff_t>(from_disk));
+    state_->spilled.push_back(writer.finish());
+  }
+
   uint64_t skip = state_->offset;
   uint64_t left = state_->limit.value_or(std::numeric_limits<uint64_t>::max());
+  if (left == 0) return;
   char** ptrs = l.ptrs.as<char*>();
   uint32_t n = 0;
-  auto emit = [&] {
-    if (n == 0) return;
-    for (size_t c = 0; c < l.columns.size(); ++c) {
-      l.out.columns[c] = l.columns[c].view(state_->layout.gather(c, ptrs, n, nullptr, l.columns[c]));
-    }
-    l.out.rows = l.out.active = n;
+  const auto emit = [&] {
+    if (n > 0) next.push(l.decoder.load(ptrs, n));
     n = 0;
-    next.push(l.out);
   };
-
-  struct Cursor {
-    const SortEntry* at;
-    const SortEntry* end;
-  };
-  std::vector<Cursor> heap;
-  for (const auto& r : state_->runs) heap.push_back({r.entries.as<SortEntry>(), r.entries.as<SortEntry>() + r.count});
-  auto later = [&](const Cursor& a, const Cursor& b) { return state_->less(*b.at, *a.at); };
-  std::make_heap(heap.begin(), heap.end(), later);
-  while (!heap.empty() && left > 0) {
-    std::pop_heap(heap.begin(), heap.end(), later);
-    Cursor& c = heap.back();
+  merge(*state_, cursors, [&](char* row) {
     if (skip > 0) {
       --skip;
-    } else {
-      ptrs[n++] = c.at->row;
-      --left;
-      if (n == context_.batch_size) emit();
+      return true;
     }
-    if (++c.at == c.end) heap.pop_back();
-    else std::push_heap(heap.begin(), heap.end(), later);
-  }
+    ptrs[n++] = row;
+    if (n == context_.batch_size) emit();
+    return --left > 0;
+  }, emit);
   emit();
 }
 

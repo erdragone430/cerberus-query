@@ -89,3 +89,19 @@ TEST_CASE("tpch: SQL") {
     CHECK(p.check(query_text(number), order) == "");
   }
 }
+
+TEST_CASE("large: Q18 in a tenth of its input") {
+  const std::string dir = std::string(CQ_SOURCE_DIR) + "/data/tpch-sf0.3/";
+  Pair p;
+  uint64_t input = 0;
+  for (const char* t : {"customer", "orders", "lineitem"}) {
+    p.attach(t, dir + t + ".parquet");
+    input += std::filesystem::file_size(dir + t + ".parquet");
+  }
+  p.config.memory_limit = input / 10;
+  const auto r = p.engine.query(query_text(18), p.config);
+  CHECK(ref::compare(r.rows, p.db.query(query_text(18)), {{4, true}, {3}}) == "");
+  CHECK(!r.rows.empty());
+  CHECK(r.spilled_bytes > 0);
+  CHECK(r.peak_memory <= p.config.memory_limit);
+}

@@ -1,12 +1,15 @@
 // Sort and top-N. The order is total: ties on the sort keys are broken by all
 // remaining columns, so the result does not depend on threads, batch size or
-// memory, not even under LIMIT.
+// memory, not even under LIMIT. When memory runs out, what is there is sorted
+// and written to disk as a run; the runs are merged at the end, in several
+// passes if there are too many to have a chunk of each in memory.
 #pragma once
 #include <mutex>
 #include <optional>
 
 #include "exec/operator.h"
 #include "exec/row_store.h"
+#include "exec/spill.h"
 
 namespace cq {
 
@@ -49,6 +52,8 @@ struct SortState {
   SortState(const SortState&) = delete;
   SortState& operator=(const SortState&) = delete;
 
+  // Rows worth keeping: limit + offset, or no bound.
+  uint64_t keep() const;
   bool less(const SortEntry& a, const SortEntry& b) const {
     if (a.prefix != b.prefix) return a.prefix < b.prefix;
     return comparator.compare(a.row, b.row) < 0;
@@ -60,20 +65,21 @@ struct SortState {
   uint64_t offset;
   std::unique_ptr<MemoryClient> client;  // owns the runs between pipelines
   std::vector<SortRun> runs;             // each sorted
+  std::vector<SpillStream> spilled;      // the same on disk
 };
 
 class SortSink final : public Operator {
  public:
   SortSink(QueryContext& context, std::shared_ptr<SortState> state);
   std::unique_ptr<LocalState> make_local(MemoryClient& client) override;
+  size_t dynamic_minimum() const override { return 4 * context_.chunk_size; }
   void push(Batch& batch, LocalState& local, Next& next) override;
   void flush(LocalState& local) override;
 
  private:
   QueryContext& context_;
   std::shared_ptr<SortState> state_;
-  // Rows worth keeping: limit + offset, or no bound.
-  uint64_t keep_;
+  const uint64_t keep_;
   std::mutex mutex_;
 };
 
@@ -82,6 +88,7 @@ class SortSource final : public Operator {
   SortSource(QueryContext& context, std::shared_ptr<SortState> state)
       : Operator(context, "Merge"), context_(context), state_(std::move(state)) {}
   std::unique_ptr<LocalState> make_local(MemoryClient& client) override;
+  size_t dynamic_minimum() const override { return 6 * context_.chunk_size; }
   size_t prepare_drain() override { return 1; }
   void drain(size_t task, LocalState& local, Next& next) override;
   void finish() override { state_->runs.clear(); }

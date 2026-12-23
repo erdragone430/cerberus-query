@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <random>
 
 #include "runner.h"
@@ -34,11 +35,13 @@ extern "C" void on_crash(int signal) {
 
 int usage() {
   std::cerr << "usage: fuzz [--seed N] [--cases N] [--seconds S] [--save DIR] [--print]\n"
+               "       fuzz --replay FILE...\n"
                "  --seed N     first seed (default: random, printed)\n"
                "  --cases N    number of consecutive seeds (default: 1 with --seed, else unlimited)\n"
                "  --seconds S  stop after S seconds\n"
                "  --save DIR   write shrunk failures there\n"
-               "  --print      print each query\n";
+               "  --print      print each query\n"
+               "  --replay     run scripts written by --save instead\n";
   return 2;
 }
 
@@ -51,8 +54,14 @@ int main(int argc, char** argv) {
   double seconds = 0;
   std::string save;
   bool print = false;
+  std::vector<std::string> scripts;
   for (int i = 1; i < argc; ++i) {
     const std::string arg = argv[i];
+    if (arg == "--replay") {
+      scripts.assign(argv + i + 1, argv + argc);
+      cases = 1;
+      break;
+    }
     if (arg == "--print") {
       print = true;
       continue;
@@ -78,6 +87,28 @@ int main(int argc, char** argv) {
   const auto directory = std::filesystem::temp_directory_path() / ("cerberus-fuzz-" + std::to_string(getpid()));
   cq::fuzz::Runner runner(directory.string());
   cq::fuzz::Totals totals;
+  if (!scripts.empty()) {
+    int failed = 0;
+    for (const auto& path : scripts) {
+      std::ifstream in(path);
+      std::string message = in ? "ok" : "cannot read it";
+      failed += !in;
+      if (in) {
+        try {
+          if (const auto f = runner.replay({std::istreambuf_iterator<char>(in), {}}, totals)) {
+            message = f->message;
+            ++failed;
+          }
+        } catch (const std::exception& e) {
+          message = e.what();
+          ++failed;
+        }
+      }
+      std::cout << path << ": " << message << std::endl;
+    }
+    std::filesystem::remove_all(directory);
+    return failed == 0 ? 0 : 1;
+  }
   std::cout << "first seed " << seed << std::endl;
   const auto start = Clock::now();
   uint64_t failures = 0;
@@ -107,6 +138,8 @@ int main(int argc, char** argv) {
   }
   std::filesystem::remove_all(directory);
   std::cout << totals.cases << " cases, " << totals.runs << " runs compared (" << totals.nonempty << " with rows), " << totals.skipped
-            << " cases skipped, " << totals.engine_overflow << " runs ended in overflow, " << failures << " failures" << std::endl;
+            << " cases skipped, " << totals.engine_overflow << " runs ended in overflow, " << failures << " failures\n"
+            << totals.limited << " runs had a memory limit; " << totals.spilled << " spilled and completed, " << totals.out_of_memory
+            << " ended out of memory, " << totals.io_errors << " in an injected I/O error" << std::endl;
   return failures == 0 ? 0 : 1;
 }

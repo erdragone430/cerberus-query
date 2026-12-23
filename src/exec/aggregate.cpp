@@ -239,8 +239,8 @@ void GroupPartition::clear() {
   groups = 0;
 }
 
-GroupTable::GroupTable(const GroupLayout& layout, QueryContext& context, MemoryClient& client, int depth)
-    : layout_(layout), context_(context), client_(client), depth_(depth) {
+GroupTable::GroupTable(const GroupLayout& layout, QueryContext& context, MemoryClient& client, OperatorStats& stats)
+    : layout_(layout), context_(context), client_(client), stats_(stats) {
   for (auto& p : partitions_) p.rows = RowStore(client, context.chunk_size);
   const size_t n = context.batch_size;
   scratch_ = Buffer(client, n * (4 * 8 + 8 * 4));
@@ -403,6 +403,7 @@ template <class Candidate, class Apply>
 void GroupTable::process(uint32_t n, Candidate candidate, Apply apply) {
   num_todo_ = n;
   for (uint32_t i = 0; i < n; ++i) todo_[i] = i;
+  int stuck = 0;  // rounds in a row that got nowhere
   while (num_todo_ > 0) {
     const uint32_t in_round = num_todo_;
     std::copy_n(todo_, in_round, round_);  // resolve() rewrites todo_
@@ -429,14 +430,31 @@ void GroupTable::process(uint32_t n, Candidate candidate, Apply apply) {
       packed_rows_[k] = rows_[index_[k]];
     }
     apply(Resolved{index_, packed_rows_, packed_, num});
-    if (num_todo_ > 0 && !evict()) {
-      throw Error(ErrorKind::OutOfMemory, "out of memory: aggregation needs more than " +
-                                              format_bytes(context_.memory.limit()));
+    if (num_todo_ == 0) break;
+    stuck = num > 0 ? 0 : stuck + 1;
+    if (stuck > 2 || !evict(stuck == 2)) {
+      throw Error(ErrorKind::OutOfMemory, "out of memory: one group does not fit in " + format_bytes(context_.memory.limit()));
     }
   }
 }
 
-bool GroupTable::evict() { return false; }
+void GroupTable::spill_partition(GroupPartition& p) {
+  spill(p.rows, p.spilled, context_, stats_);
+  p.clear();
+}
+
+// Writes the largest partition to disk, or all of them.
+bool GroupTable::evict(bool all) {
+  const auto largest = std::max_element(partitions_.begin(), partitions_.end(),
+                                        [](const auto& a, const auto& b) { return a.bytes() < b.bytes(); });
+  if (largest->bytes() == 0) return false;
+  if (!all) {
+    spill_partition(*largest);
+  } else {
+    for (auto& p : partitions_) spill_partition(p);
+  }
+  return true;
+}
 
 void GroupTable::add(const Batch& batch, const std::vector<int>& key_columns) {
   const uint32_t n = batch.active;
@@ -460,12 +478,11 @@ void GroupTable::add(const Batch& batch, const std::vector<int>& key_columns) {
       });
 }
 
+void GroupTable::prepare_merge() {
+  for (size_t c = 0; c < keys_.size(); ++c) key_buffers_.emplace_back(client_, layout_.rows().type(c), context_.batch_size);
+}
+
 void GroupTable::merge(const char* const* from, uint32_t n) {
-  if (key_buffers_.empty()) {
-    for (size_t c = 0; c < keys_.size(); ++c) {
-      key_buffers_.emplace_back(client_, layout_.rows().type(c), context_.batch_size);
-    }
-  }
   for (size_t c = 0; c < keys_.size(); ++c) {
     keys_[c] = key_buffers_[c].view(layout_.rows().gather(c, from, n, nullptr, key_buffers_[c]));
   }
@@ -496,7 +513,7 @@ GroupEmitter::GroupEmitter(const GroupLayout& layout, MemoryClient& client, uint
   batch_.columns.resize(out_.size());
 }
 
-void GroupEmitter::emit(const RowStore& rows, Next& next) {
+void GroupEmitter::emit(RowStore& rows, Next& next) {
   uint32_t n = 0;
   rows.for_each([&](char* r) {
     ptrs_.as<char*>()[n++] = r;
@@ -506,6 +523,7 @@ void GroupEmitter::emit(const RowStore& rows, Next& next) {
     }
   });
   if (n > 0) emit_batch(n, next);
+  rows.clear();
 }
 
 void GroupEmitter::emit_empty_group(Next& next) {
@@ -533,18 +551,40 @@ void GroupEmitter::emit_batch(uint32_t n, Next& next) {
 
 namespace {
 struct SinkLocal final : LocalState {
-  SinkLocal(const GroupLayout& layout, QueryContext& context, MemoryClient& client) : table(layout, context, client, 0) {}
+  SinkLocal(const GroupLayout& layout, QueryContext& context, MemoryClient& client, OperatorStats& stats)
+      : table(layout, context, client, stats) {}
   GroupTable table;
 };
 struct SourceLocal final : LocalState {
-  SourceLocal(const GroupLayout& layout, QueryContext& context, MemoryClient& client)
-      : emitter(layout, client, context.batch_size) {}
+  SourceLocal(const GroupLayout& layout, QueryContext& context, MemoryClient& client, OperatorStats& stats)
+      : client(client), emitter(layout, client, context.batch_size), table(layout, context, client, stats),
+        rows(client, context.batch_size * sizeof(char*)) {
+    table.prepare_merge();
+  }
+
+  // Adds the partial states of a chunk to the table.
+  void merge(char* chunk, size_t used, uint32_t batch_size) {
+    char** p = rows.as<char*>();
+    uint32_t n = 0;
+    for_each_row(chunk, used, [&](char* r) {
+      p[n++] = r;
+      if (n == batch_size) {
+        table.merge(p, n);
+        n = 0;
+      }
+    });
+    if (n > 0) table.merge(p, n);
+  }
+
+  MemoryClient& client;
   GroupEmitter emitter;
+  GroupTable table;
+  Buffer rows;
 };
 }  // namespace
 
 std::unique_ptr<LocalState> AggregateSink::make_local(MemoryClient& client) {
-  return std::make_unique<SinkLocal>(state_->layout, context_, client);
+  return std::make_unique<SinkLocal>(state_->layout, context_, client, stats);
 }
 
 void AggregateSink::push(Batch& batch, LocalState& local, Next&) {
@@ -558,29 +598,88 @@ void AggregateSink::flush(LocalState& local) {
   for (size_t p = 0; p < kPartitions; ++p) {
     GroupPartition& part = table.partitions()[p];
     part.slots = Buffer();
-    if (part.rows.empty()) continue;
-    if (!part.rows.try_transfer(*state_->client)) throw Error(ErrorKind::OutOfMemory, "out of memory: aggregation");
-    state_->partitions[p].push_back(std::move(part.rows));
+    // What cannot stay in memory until the groups are read goes to disk.
+    if (!part.rows.try_transfer(*state_->client)) table.spill_partition(part);
+    if (!part.rows.empty()) state_->partitions[p].push_back(std::move(part.rows));
+    if (!part.spilled.empty()) state_->spilled[p].push_back(part.spilled);
   }
 }
 
 std::unique_ptr<LocalState> AggregateSource::make_local(MemoryClient& client) {
-  return std::make_unique<SourceLocal>(state_->layout, context_, client);
+  return std::make_unique<SourceLocal>(state_->layout, context_, client, stats);
+}
+
+size_t AggregateSource::prepare_drain() {
+  // Partitions in memory first: emitting them makes room for merging the others.
+  for (const bool on_disk : {false, true}) {
+    for (size_t p = 0; p < kPartitions; ++p) {
+      if (state_->spilled[p].empty() != on_disk) order_.push_back(p);
+    }
+  }
+  return kPartitions;
 }
 
 void AggregateSource::drain(size_t task, LocalState& local, Next& next) {
-  auto& emitter = static_cast<SourceLocal&>(local).emitter;
+  auto& l = static_cast<SourceLocal&>(local);
+  auto& stores = state_->partitions[order_[task]];
+  auto& streams = state_->spilled[order_[task]];
   // Without GROUP BY there is always exactly one row, even for no input.
   if (state_->layout.num_keys() == 0) {
     bool empty = true;
-    for (const auto& p : state_->partitions) empty &= p.empty();
+    for (size_t p = 0; p < kPartitions; ++p) empty &= state_->partitions[p].empty() && state_->spilled[p].empty();
     if (empty) {
-      if (task == 0) emitter.emit_empty_group(next);
+      if (task == 0) l.emitter.emit_empty_group(next);
       return;
     }
   }
-  for (RowStore& rows : state_->partitions[task]) emitter.emit(rows, next);
-  state_->partitions[task].clear();
+  if (streams.empty() && stores.size() == 1) {
+    l.emitter.emit(stores[0], next);
+    return;
+  }
+  // The same group can be in several places: aggregate the partial states. What
+  // does not fit is partitioned again by the next bits of the hash.
+  struct Work {
+    std::vector<SpillStream> streams;
+    int depth;
+  };
+  std::vector<Work> work;
+  work.push_back({std::move(streams), 1});
+  l.table.set_depth(1);
+  for (RowStore& store : stores) {
+    for (RowChunk& c : store.chunks()) {
+      l.merge(c.memory.data(), c.used, context_.batch_size);
+      c.memory = Buffer();
+      c.used = RowChunk::kHeader;
+    }
+    store.clear();
+  }
+  while (!work.empty()) {
+    const Work w = std::move(work.back());
+    work.pop_back();
+    l.table.set_depth(w.depth);
+    size_t largest = 0;
+    for (const auto& s : w.streams) largest = std::max<size_t>(largest, s.largest);
+    if (largest > 0) {
+      Buffer input(l.client, largest);
+      for (const auto& s : w.streams) {
+        SpillReader reader(s, context_, true);
+        while (const size_t bytes = reader.next_bytes()) {
+          reader.read(input.data());
+          l.merge(input.data(), bytes, context_.batch_size);
+        }
+      }
+    }
+    for (GroupPartition& p : l.table.partitions()) {
+      if (p.spilled.empty()) {
+        l.emitter.emit(p.rows, next);
+        p.clear();
+        continue;
+      }
+      l.table.spill_partition(p);
+      if (w.depth == kMaxDepth) throw Error(ErrorKind::OutOfMemory, "out of memory: aggregation cannot be split further");
+      work.push_back({{std::exchange(p.spilled, {})}, w.depth + 1});
+    }
+  }
 }
 
 }  // namespace cq

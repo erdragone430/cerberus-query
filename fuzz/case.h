@@ -94,6 +94,9 @@ struct Case {
   std::vector<Table> tables;
   Query query;
   std::vector<QueryConfig> configs;
+  // Per configuration: memory limit as a multiple of the least the query
+  // accepts, 0: as configured. Empty once a failure fixed the limit.
+  std::vector<double> headroom;
 
   std::string sql() const;
   std::string from_where() const;
@@ -109,5 +112,6 @@ struct Case {
 
 Case generate(uint64_t seed);
 std::string to_string(const QueryConfig& config);
+QueryConfig parse_config(const std::string& text);  // the reverse
 
 }  // namespace cq::fuzz

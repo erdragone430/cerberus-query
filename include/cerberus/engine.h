@@ -1,5 +1,6 @@
 // Public API: register Parquet files, run SQL.
 #pragma once
+#include <cstdint>
 #include <functional>
 #include <map>
 #include <memory>
@@ -20,8 +21,18 @@ struct OptimizerRules {
   bool join_order = true;
 };
 
+// Failures on demand, for tests.
+struct FaultInjection {
+  uint64_t spill_fail_after = UINT64_MAX;  // spill writes fail beyond this many bytes
+  bool disk_full = false;                  // ... with ENOSPC instead of EIO
+  uint64_t refuse_reservation = 0;         // the nth memory reservation is refused, 0: none
+};
+
 struct QueryConfig {
-  uint32_t batch_size = 2048;
+  uint32_t batch_size = 2048;  // at most; small memory limits reduce it
+  uint64_t memory_limit = 0;   // bytes, 0: unlimited
+  std::string spill_directory;  // empty: the system's temporary directory
+  FaultInjection faults;
   OptimizerRules rules;
 };
 
@@ -35,6 +46,8 @@ struct QueryResult {
   std::vector<std::vector<Value>> rows;  // empty when a callback was given
   double seconds = 0;                    // planning and execution
   uint64_t peak_memory = 0;              // tracked bytes
+  uint64_t spilled_bytes = 0;            // written to temporary files
+  uint64_t minimum_memory = 0;           // the smallest limit this query accepts
 };
 
 using RowCallback = std::function<void(const std::vector<Value>&)>;

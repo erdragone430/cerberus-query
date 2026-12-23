@@ -156,6 +156,20 @@ TEST_CASE("sql: errors") {
   CHECK(p.error("SELECT id FROM t") == ErrorKind::InvalidSql);
 }
 
+TEST_CASE("sql: explain analyze") {
+  Sample p;
+  const auto rows_of = [&](const std::string& sql) { return std::to_string(p.db.query(sql).size()); };
+  std::string text;
+  for (const auto& row : p.engine.query("EXPLAIN ANALYZE SELECT s, count(*) FROM t WHERE id < 9 GROUP BY s ORDER BY s").rows) text += row[0].s + "\n";
+  CAPTURE(text);
+  const std::string groups = rows_of("SELECT DISTINCT s FROM t WHERE id < 9");
+  for (const std::string& part : std::vector<std::string>{"Sort by s  (~", "Aggregate s", "[rows " + groups + ", time ", "[rows " + rows_of("SELECT 1 FROM t WHERE id < 9") + ", time ",
+                                  "[rows " + rows_of("SELECT 1 FROM t") + ", time ", "peak memory ", "spilled 0 B", "row groups "}) {
+    CHECK_MESSAGE(text.find(part) != std::string::npos, part);
+  }
+  CHECK(p.error("EXPLAIN (ANALYZE, BUFFERS) SELECT 1 FROM t") == ErrorKind::Unsupported);
+}
+
 TEST_CASE("sql: explain") {
   Sample p;
   const auto r = p.engine.query("EXPLAIN SELECT t.s, count(*) AS n FROM t JOIN u ON t.a = u.a WHERE t.id < 9 GROUP BY t.s ORDER BY n DESC LIMIT 3");

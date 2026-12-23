@@ -12,7 +12,8 @@ namespace cq {
 // Fills in LogicalPlan::stats.
 std::vector<Pipeline> build_pipelines(LogicalPlan& plan, QueryContext& context, RowCallback on_row);
 
-// One line per operator, children indented.
-std::vector<std::string> explain(const LogicalPlan& plan);
+// One line per operator, children indented; with `analyze`, also what the run
+// measured.
+std::vector<std::string> explain(const LogicalPlan& plan, bool analyze = false);
 
 }  // namespace cq

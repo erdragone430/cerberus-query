@@ -102,6 +102,24 @@ class RowLayout {
   uint32_t fixed_size_ = 0;
 };
 
+// Reads whole rows back into a batch.
+class RowDecoder {
+ public:
+  RowDecoder(const RowLayout& layout, MemoryClient& client, uint32_t capacity);
+  static size_t memory(const RowLayout& layout, uint32_t capacity);
+  // Valid until the next call; strings point into the rows.
+  Batch& load(const char* const* rows, uint32_t n);
+
+ private:
+  const RowLayout& layout_;
+  std::vector<VectorBuffer> columns_;
+  Batch batch_;
+};
+
+// Calls f(row) for the live rows of a chunk of `used` bytes.
+template <class F>
+void for_each_row(char* chunk, size_t used, F&& f);
+
 // A tracked block of rows. The first 16 bytes link it to the next chunk of the
 // same spill stream once it is on disk.
 struct RowChunk {
@@ -110,16 +128,19 @@ struct RowChunk {
   size_t used = kHeader;
 
   template <class F>
-  void for_each(F&& f) const {
-    char* p = memory.data() + kHeader;
-    char* const end = memory.data() + used;
-    while (p < end) {
-      char* const r = p;
-      p += row::size(r);
-      if (!row::has_flag(r, row::kDead)) f(r);
-    }
-  }
+  void for_each(F&& f) const { for_each_row(memory.data(), used, f); }
 };
+
+template <class F>
+void for_each_row(char* chunk, size_t used, F&& f) {
+  char* p = chunk + RowChunk::kHeader;
+  char* const end = chunk + used;
+  while (p < end) {
+    char* const r = p;
+    p += row::size(r);
+    if (!row::has_flag(r, row::kDead)) f(r);
+  }
+}
 
 // An append-only list of rows.
 class RowStore {

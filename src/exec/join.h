@@ -1,12 +1,18 @@
 // Hash join. The build side is split into 16 hash partitions, each with its
 // own bucket array over chained rows.
+//
+// When memory runs out, whole partitions of the build side go to disk, and the
+// probe rows that belong to them follow. Each such pair is joined afterwards:
+// in memory if its build side fits, else split again by the next hash bits,
+// and if that does not help because too many rows share one key, in several
+// passes over the probe side, each with a part of the build side in memory.
 #pragma once
 #include <array>
 #include <mutex>
 
-#include "exec/aggregate.h"
 #include "exec/operator.h"
 #include "exec/row_store.h"
+#include "exec/spill.h"
 #include "plan/logical.h"
 
 namespace cq {
@@ -33,16 +39,21 @@ struct JoinTable {
 
 struct JoinState {
   explicit JoinState(JoinSpec s);
+  size_t keys() const { return spec.probe_keys.size(); }
   char* next_of(const char* r) const { return row::load<char*>(r + build_rows.extra_offset()); }
 
   JoinSpec spec;
   RowLayout build_rows;             // keys, then the other output columns, then the chain pointer
   std::vector<int> build_columns;   // batch position of each column of build_rows
+  RowLayout probe_rows;             // all probe columns, for the partitions on disk
   std::vector<int> output_column;   // per spec.output: probe position or column of build_rows
 
   std::unique_ptr<MemoryClient> client;  // owns the build side between pipelines
   std::array<std::vector<RowStore>, kPartitions> partitions;
   std::array<JoinTable, kPartitions> tables;
+  std::atomic<uint32_t> spilled{0};  // bit set of partitions on disk
+  std::array<std::vector<SpillStream>, kPartitions> build_streams;
+  std::array<std::vector<SpillStream>, kPartitions> probe_streams;
 };
 
 class JoinBuild final : public Operator {
@@ -52,6 +63,7 @@ class JoinBuild final : public Operator {
   std::unique_ptr<LocalState> make_local(MemoryClient& client) override;
   void push(Batch& batch, LocalState& local, Next& next) override;
   void flush(LocalState& local) override;
+  size_t dynamic_minimum() const override { return 4 * context_.chunk_size; }
   size_t prepare_drain() override { return kPartitions; }
   void drain(size_t task, LocalState& local, Next& next) override;
 
@@ -66,12 +78,17 @@ class JoinProbe final : public Operator {
   JoinProbe(QueryContext& context, std::shared_ptr<JoinState> state)
       : Operator(context, "Join probe"), context_(context), state_(std::move(state)) {}
   std::unique_ptr<LocalState> make_local(MemoryClient& client) override;
+  size_t dynamic_minimum() const override;
   void push(Batch& batch, LocalState& local, Next& next) override;
-  void finish() override;
+  void flush(LocalState& local) override;
+  size_t prepare_drain() override;
+  void drain(size_t task, LocalState& local, Next& next) override;
 
  private:
   QueryContext& context_;
   std::shared_ptr<JoinState> state_;
+  std::mutex mutex_;
+  std::vector<size_t> on_disk_;  // partitions
 };
 
 }  // namespace cq

@@ -1,5 +1,7 @@
 // Generates TPC-H tables as Parquet with DuckDB's tpch extension:
 //   tpch_gen <scale factor> <directory>
+#include <unistd.h>
+
 #include <filesystem>
 #include <iostream>
 
@@ -14,8 +16,7 @@ int main(int argc, char** argv) {
   const fs::path target = argv[2];
   if (fs::exists(target)) return 0;
   fs::path tmp = target;
-  tmp += ".tmp";
-  fs::remove_all(tmp);
+  tmp += ".tmp" + std::to_string(getpid());  // two builds may generate at the same time
   fs::create_directories(tmp);
   try {
     cq::ref::DuckDb db((tmp / "tpch.duckdb").string());
@@ -32,5 +33,8 @@ int main(int argc, char** argv) {
   }
   fs::remove(tmp / "tpch.duckdb");
   fs::remove(tmp / "tpch.duckdb.wal");
-  fs::rename(tmp, target);
+  std::error_code taken;
+  fs::rename(tmp, target, taken);
+  if (taken) fs::remove_all(tmp);  // the other one was faster
+  return fs::exists(target / "lineitem.parquet") ? 0 : 1;
 }

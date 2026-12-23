@@ -1,5 +1,6 @@
 #include "case.h"
 
+#include <sstream>
 #include <algorithm>
 #include <limits>
 
@@ -25,7 +26,11 @@ class Generator {
     for (size_t t = 0; t < num_tables; ++t) c_.tables.push_back(table(t));
     query();
     const size_t num_configs = 3;
-    for (size_t k = 0; k < num_configs; ++k) c_.configs.push_back(config());
+    for (size_t k = 0; k < num_configs; ++k) {
+      c_.configs.push_back(config());
+      // Mostly just above the minimum, where everything has to spill.
+      c_.headroom.push_back(r_.chance(25) ? 0 : 1 + r_.unit() * (r_.chance(60) ? 0.3 : 3));
+    }
     return std::move(c_);
   }
 
@@ -76,7 +81,7 @@ class Generator {
     Table t;
     t.name = "t" + std::to_string(index);
     const size_t columns = 2 + r_.below(5);
-    static const std::vector<uint64_t> sizes = {0, 1, 5, 60, 60, 400, 400, 1500, 4000};
+    static const std::vector<uint64_t> sizes = {0, 1, 5, 60, 60, 400, 400, 1500, 4000, 15000};
     const uint64_t size = r_.pick(sizes);
     const uint64_t rows = size == 0 ? 0 : 1 + r_.below(size);
     t.rows.assign(rows, {});
@@ -331,6 +336,11 @@ class Generator {
       const bool off = r_.chance(40);  // all off, or a random subset
       q.rules = {!off && r_.chance(50), !off && r_.chance(50), !off && r_.chance(50), !off && r_.chance(50)};
     }
+    if (r_.chance(8)) {
+      q.faults.spill_fail_after = r_.below(uint64_t{1} << r_.below(21));
+      q.faults.disk_full = r_.chance(50);
+    }
+    if (r_.chance(8)) q.faults.refuse_reservation = 1 + r_.below(uint64_t{1} << r_.below(11));
     return q;
   }
 
@@ -443,7 +453,29 @@ std::string to_string(const QueryConfig& c) {
   if (!c.rules.projection_pushdown) s += " --without projection_pushdown";
   if (!c.rules.row_group_skipping) s += " --without row_group_skipping";
   if (!c.rules.join_order) s += " --without join_order";
+  if (c.memory_limit > 0) s += " --memory-limit " + std::to_string(c.memory_limit);
+  if (c.faults.spill_fail_after != UINT64_MAX) s += " --spill-fail-after " + std::to_string(c.faults.spill_fail_after);
+  if (c.faults.disk_full) s += " --disk-full yes";
+  if (c.faults.refuse_reservation > 0) s += " --refuse-reservation " + std::to_string(c.faults.refuse_reservation);
   return s;
+}
+
+QueryConfig parse_config(const std::string& text) {
+  QueryConfig c;
+  std::istringstream in(text);
+  for (std::string name, value; in >> name >> value;) {
+    if (name == "--batch-size") c.batch_size = static_cast<uint32_t>(std::stoul(value));
+    else if (name == "--memory-limit") c.memory_limit = std::stoull(value);
+    else if (name == "--spill-fail-after") c.faults.spill_fail_after = std::stoull(value);
+    else if (name == "--disk-full") c.faults.disk_full = true;
+    else if (name == "--refuse-reservation") c.faults.refuse_reservation = std::stoull(value);
+    else if (value == "filter_pushdown") c.rules.filter_pushdown = false;
+    else if (value == "projection_pushdown") c.rules.projection_pushdown = false;
+    else if (value == "row_group_skipping") c.rules.row_group_skipping = false;
+    else if (value == "join_order") c.rules.join_order = false;
+    else throw std::runtime_error("unknown setting " + name);
+  }
+  return c;
 }
 
 }  // namespace cq::fuzz

@@ -56,11 +56,35 @@ target_compile_definitions(unit_tests PRIVATE CQ_SOURCE_DIR="${CMAKE_SOURCE_DIR}
 add_test(NAME tpch_data COMMAND tpch_gen 0.01 ${CMAKE_SOURCE_DIR}/data/tpch-sf0.01)
 set_tests_properties(tpch_data PROPERTIES FIXTURES_SETUP tpch)
 
+add_test(NAME tpch_data_large COMMAND tpch_gen 0.3 ${CMAKE_SOURCE_DIR}/data/tpch-sf0.3)
+set_tests_properties(tpch_data_large PROPERTIES FIXTURES_SETUP tpch_large)
+add_test(NAME tpch_large COMMAND unit_tests "-tc=large:*")
+set_tests_properties(tpch_large PROPERTIES FIXTURES_REQUIRED tpch_large)
+if(NOT CQ_SANITIZE) # sanitizers use a lot of memory themselves
+  add_test(NAME process_memory COMMAND python3 ${CMAKE_SOURCE_DIR}/tests/check_rss.py $<TARGET_FILE:cerberus_cli>
+                                       ${CMAKE_SOURCE_DIR}/data/tpch-sf0.3)
+  set_tests_properties(process_memory PROPERTIES FIXTURES_REQUIRED tpch_large)
+endif()
+
 # One ctest entry per area, so that they run at the same time.
 foreach(area memory types vector expr scan agg sql optimizer tpch)
   add_test(NAME ${area} COMMAND unit_tests "-tc=${area}:*")
   set_tests_properties(${area} PROPERTIES FIXTURES_REQUIRED tpch)
 endforeach()
+
+# These are slow, so one entry per test case.
+file(STRINGS tests/test_spill.cpp spill_tests REGEX "^TEST_CASE")
+foreach(name IN LISTS spill_tests)
+  string(REGEX REPLACE "^TEST_CASE\\(\"([^\"]+)\".*" "\\1" name "${name}")
+  string(MAKE_C_IDENTIFIER "${name}" id)
+  string(REPLACE "," "\\," name "${name}") # a comma separates doctest filters
+  add_test(NAME ${id} COMMAND unit_tests "-tc=${name}")
+  set_tests_properties(${id} PROPERTIES FIXTURES_REQUIRED tpch)
+endforeach()
+
+# Scripts of cases that once failed in the fuzzer.
+file(GLOB regressions CONFIGURE_DEPENDS tests/regressions/*.sql)
+add_test(NAME regressions COMMAND fuzz --replay ${regressions})
 
 # A short fuzz run on fixed seeds, in parallel slices.
 foreach(first 1 1001 2001 3001)

@@ -3,6 +3,7 @@
 #include <iterator>
 
 #include "cerberus/engine.h"
+#include "memory/memory_manager.h"
 
 namespace {
 
@@ -12,6 +13,8 @@ int usage() {
                "  --data DIR          register every DIR/*.parquet as a table (default: .)\n"
                "  --table NAME=FILE   register one table\n"
                "  --batch-size N      rows per batch (default: 2048)\n"
+               "  --memory-limit SIZE such as 64MB (default: unlimited)\n"
+               "  --spill-dir DIR     where temporary files go (default: the system's)\n"
                "  --without RULE      turn off an optimizer rule: filter_pushdown, projection_pushdown,\n"
                "                      row_group_skipping or join_order (can be repeated)\n"
                "  --quiet             print only the statistics\n";
@@ -39,6 +42,8 @@ int main(int argc, char** argv) {
         if (eq == std::string::npos) return usage();
         tables.emplace_back(t.substr(0, eq), t.substr(eq + 1));
       } else if (arg == "--batch-size") config.batch_size = static_cast<uint32_t>(std::stoul(value()));
+      else if (arg == "--memory-limit") config.memory_limit = cq::parse_bytes(value());
+      else if (arg == "--spill-dir") config.spill_directory = value();
       else if (arg == "--without") {
         const std::string rule = value();
         if (rule == "filter_pushdown") config.rules.filter_pushdown = false;
@@ -64,7 +69,7 @@ int main(int argc, char** argv) {
         std::cout << "\n";
       }
     }
-    std::cerr << r.rows.size() << " rows, " << r.seconds << " s, peak memory " << r.peak_memory << " bytes\n";
+    std::cerr << r.rows.size() << " rows, " << r.seconds << " s, peak memory " << r.peak_memory << " bytes, spilled " << r.spilled_bytes << " bytes\n";
   } catch (const cq::Error& e) {
     std::cerr << "error: " << e.what() << "\n";
     return e.kind == cq::ErrorKind::OutOfMemory ? 3 : 1;

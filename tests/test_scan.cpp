@@ -93,6 +93,32 @@ TEST_CASE("scan: projection") {
   CHECK(all <= table.decode_memory(columns) + 16 * 2048 * 17);
 }
 
+TEST_CASE("scan: memory estimate is an upper bound") {
+  for (const char* name : {"lineitem", "orders", "customer", "nation"}) {
+    const ParquetTable t(tpch(name));
+    std::vector<int> all;
+    for (size_t c = 0; c < t.columns().size(); ++c) all.push_back(static_cast<int>(c));
+    std::vector<std::vector<int>> sets{all};
+    for (int c : all) sets.push_back({c});
+    for (const auto& columns : sets) {
+      MemoryManager m;
+      MemoryClient client(m);
+      ParquetReader reader(t, columns, client, 1000);
+      const size_t fixed = client.used();
+      Batch batch;
+      for (int g = 0; g < t.num_row_groups(); ++g) {
+        reader.open_row_group(g);
+        while (reader.next(batch)) {
+        }
+        reader.close();
+      }
+      CAPTURE(name);
+      CAPTURE(columns[0]);
+      CHECK(m.peak() - fixed <= t.decode_memory(columns));
+    }
+  }
+}
+
 TEST_CASE("scan: errors") {
   TempDir dir;
   CHECK(error_kind([&] { ParquetTable t(dir.file("missing.parquet")); }) == ErrorKind::Io);
@@ -108,6 +134,12 @@ TEST_CASE("scan: errors") {
   for (size_t c = 1; c < table.columns().size(); ++c) CHECK_FALSE(table.columns()[c].unsupported.empty());
   CHECK(scan(odd, {0}, 1).size() == 1);
   CHECK(error_kind([&] { scan(odd, {1}, 1); }) == ErrorKind::Unsupported);
+
+  // DuckDB packs these INTEGER deltas in 33 bits, which Arrow rejects. That
+  // must be an error, not wrong rows.
+  const std::string wide = dir.file("wide.parquet");
+  db.run("COPY (SELECT unnest([-1::INTEGER, 2147483647]) AS a) TO '" + wide + "' (FORMAT parquet, PARQUET_VERSION v2)");
+  CHECK(error_kind([&] { scan(wide, {0}, 1); }) == ErrorKind::Io);
 
   // A file cut short after its metadata was read.
   const std::string cut = dir.file("cut.parquet");
