@@ -22,7 +22,8 @@ step "Dependencies, build and tests"
 scripts/ci.sh release
 
 step "Python environment for the benchmark scripts"
-[[ -x .venv/bin/python ]] || python3 -m venv .venv
+# An environment that another tool made may lack pip; this adds it.
+.venv/bin/python -m pip --version >/dev/null 2>&1 || python3 -m venv .venv
 .venv/bin/python -m pip install --quiet --require-hashes -r bench/requirements.txt
 
 if ((quick)); then

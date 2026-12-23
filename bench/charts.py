@@ -71,10 +71,10 @@ def setup(env, extra=""):
 
 
 def busy(svg, env):
-    """Says so if other programs were using the machine."""
-    load = env["load_average_before"]
-    if load > 2:
-        svg.text(24, svg.height - 12, f"Measured while other programs kept the machine busy (load average {load:.0f} before the run), so times are too long and noisy.",
+    """Says so if other programs were using more than a quarter of the machine."""
+    others = env["other_threads_busy_before"]
+    if others > env["hardware_threads"] / 4:
+        svg.text(24, svg.height - 12, f"Measured while other programs kept {others:.0f} of {env['hardware_threads']} hardware threads busy, so times are too long and noisy.",
                  size=11, soft=True)
 
 

@@ -54,6 +54,16 @@ def shell(*command):
     return subprocess.run(command, capture_output=True, text=True, cwd=ROOT).stdout.strip()
 
 
+def threads_in_use():
+    """Hardware threads that other programs keep busy. The load average would include the benchmark before."""
+    def read():
+        ticks = [int(v) for v in text("/proc/stat").split("\n", 1)[0].split()[1:9]]
+        return sum(ticks), ticks[3] + ticks[4]
+    (total, idle), _ = read(), time.sleep(3)
+    total2, idle2 = read()
+    return os.cpu_count() * (1 - (idle2 - idle) / (total2 - total))
+
+
 def environment(args):
     cache = dict(line.split("=", 1) for line in text(ROOT / "build/release/CMakeCache.txt").splitlines() if "=" in line)
     cpu = next(line.split(":", 1)[1].strip() for line in text("/proc/cpuinfo").splitlines() if line.startswith("model name"))
@@ -65,7 +75,7 @@ def environment(args):
         "flags": cache["CMAKE_CXX_FLAGS_RELEASE:STRING"] + " -march=x86-64-v3",
         "duckdb": __import__("duckdb").__version__, "arrow": "26.0.1",
         "data": pathlib.Path(args.data).name, "input_bytes": {p.stem: p.stat().st_size for p in sorted(pathlib.Path(args.data).glob("*.parquet"))},
-        "repeat": args.repeat, "load_average_before": os.getloadavg()[0], "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "repeat": args.repeat, "other_threads_busy_before": round(threads_in_use(), 2), "load_average_before": os.getloadavg()[0], "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
 
 
@@ -299,12 +309,12 @@ def main():
     if args.quick:
         args.repeat = 1
     pathlib.Path(args.results).mkdir(parents=True, exist_ok=True)
-    if os.getloadavg()[0] > 1.5:
-        print(f"warning: the machine is busy (load {os.getloadavg()[0]:.1f}); times will be too long and noisy", file=sys.stderr)
     bench = Bench(args)
     for name in args.experiments or ["queries", "limits", "rules", "threads", "trace", "profile", "memory", "matrix"]:
         print(name, flush=True)
         env = environment(args)
+        others = env["other_threads_busy_before"]
+        print(f"  other programs use {others:.1f} of {os.cpu_count()} hardware threads{': times will be too long and noisy' * (others > os.cpu_count() / 4)}", flush=True)
         runs = getattr(bench, name)()
         env["load_average_after"] = os.getloadavg()[0]
         (pathlib.Path(args.results) / f"{name}.json").write_text(json.dumps({"environment": env, "runs": runs}, indent=1) + "\n")
