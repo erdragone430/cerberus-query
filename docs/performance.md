@@ -4,20 +4,20 @@ TPC-H at scale factor 1, 8 threads, no memory limit; same files, threads and res
 
 | Query | Files | cerberus-query, s | DuckDB 2.0.1, s | Ratio |
 | --- | --- | --- | --- | --- |
-| Q1 | warm | 0.540 (0.475–0.567) | 0.360 (0.298–0.390) | 1.5 |
-| Q1 | cold | 0.672 (0.573–0.715) | 0.340 (0.297–0.363) | 2.0 |
-| Q3 | warm | 0.312 (0.274–0.343) | 0.335 (0.282–0.364) | 0.9 |
-| Q3 | cold | 0.347 (0.329–0.386) | 0.356 (0.335–0.382) | 1.0 |
-| Q5 | warm | 0.370 (0.357–0.395) | 0.349 (0.298–0.354) | 1.1 |
-| Q5 | cold | 0.433 (0.363–0.467) | 0.328 (0.315–0.374) | 1.3 |
-| Q6 | warm | 0.171 (0.151–0.220) | 0.157 (0.150–0.195) | 1.1 |
-| Q6 | cold | 0.209 (0.201–0.222) | 0.184 (0.135–0.210) | 1.1 |
-| Q18 | warm | 0.670 (0.608–0.716) | 0.467 (0.442–0.480) | 1.4 |
-| Q18 | cold | 0.726 (0.670–0.757) | 0.455 (0.428–0.512) | 1.6 |
+| Q1 | warm | 0.539 (0.527–0.620) | 0.323 (0.305–0.347) | 1.7 |
+| Q1 | cold | 0.708 (0.691–0.730) | 0.334 (0.277–0.393) | 2.1 |
+| Q3 | warm | 0.343 (0.326–0.417) | 0.380 (0.317–0.460) | 0.9 |
+| Q3 | cold | 0.427 (0.411–0.501) | 0.378 (0.340–0.470) | 1.1 |
+| Q5 | warm | 0.432 (0.386–0.478) | 0.370 (0.345–0.376) | 1.2 |
+| Q5 | cold | 0.498 (0.470–0.519) | 0.361 (0.330–0.455) | 1.4 |
+| Q6 | warm | 0.185 (0.166–0.200) | 0.198 (0.180–0.232) | 0.9 |
+| Q6 | cold | 0.255 (0.220–0.309) | 0.197 (0.171–0.228) | 1.3 |
+| Q18 | warm | 0.683 (0.623–0.690) | 0.497 (0.446–0.513) | 1.4 |
+| Q18 | cold | 0.813 (0.727–1.004) | 0.531 (0.487–0.575) | 1.5 |
 
 These figures are derived from TPC-H and are not official TPC-H results. They were measured while other programs kept the machine busy (the load average is in every file of [bench/results](../bench/results)). Both engines ran alternately, so the ratios mean more than the times, and differences of 10 to 20% mean nothing.
 
-Without a memory limit DuckDB is faster on Q1 and Q18, and about even on Q3, Q5 and Q6. The profiles below add up the time of each kind of operator on one thread, from `EXPLAIN ANALYZE` of both engines.
+Without a memory limit DuckDB is faster on Q1 and Q18, and about even on Q3, Q5 and Q6 as long as the files are in the cache. The profiles below add up the time of each kind of operator on one thread, from `EXPLAIN ANALYZE` of both engines.
 
 | Query | Engine | aggregate, ms | join, ms | scan, ms | other, ms |
 | --- | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ The time grows as the limit shrinks, because groups that do not fit are written 
 
 ![Speedup from one thread to all](charts/threads-light.svg)
 
-8 threads make the queries 2.2 to 3.2 times as fast. Most of the machine was in use by other programs, so this says little about the engine alone: on Q18, DuckDB gained 2.3 times from 8 threads in the same session, this engine as much. An idle machine is needed to separate the two.
+8 threads make the queries 1.8 to 3.1 times as fast. Most of the machine was in use by other programs, so this says little about the engine alone: on Q18, DuckDB gained 2.1 times from 8 threads in the same session, this engine 2.2 times. An idle machine is needed to separate the two.
 
 ## Repeating it
 

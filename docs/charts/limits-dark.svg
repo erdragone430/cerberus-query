@@ -4,14 +4,14 @@
 <text x="24.0" y="53.0" text-anchor="start" font-size="12" font-weight="400" fill="#9c9c9c">Derived from TPC-H (sf1, 308 MiB of Parquet) · 11th Gen Intel(R) Core(TM) i7-11800H · median and range of 5 warm runs</text>
 <line x1="170.0" y1="340.0" x2="770.0" y2="340.0" stroke="#303030" stroke-width="1"/>
 <text x="162.0" y="344.0" text-anchor="end" font-size="12" font-weight="400" fill="#9c9c9c">0.1 s</text>
-<line x1="170.0" y1="294.6" x2="770.0" y2="294.6" stroke="#303030" stroke-width="1"/>
-<text x="162.0" y="298.6" text-anchor="end" font-size="12" font-weight="400" fill="#9c9c9c">0.2 s</text>
-<line x1="170.0" y1="234.6" x2="770.0" y2="234.6" stroke="#303030" stroke-width="1"/>
-<text x="162.0" y="238.6" text-anchor="end" font-size="12" font-weight="400" fill="#9c9c9c">0.5 s</text>
-<line x1="170.0" y1="189.2" x2="770.0" y2="189.2" stroke="#303030" stroke-width="1"/>
-<text x="162.0" y="193.2" text-anchor="end" font-size="12" font-weight="400" fill="#9c9c9c">1 s</text>
-<line x1="170.0" y1="143.8" x2="770.0" y2="143.8" stroke="#303030" stroke-width="1"/>
-<text x="162.0" y="147.8" text-anchor="end" font-size="12" font-weight="400" fill="#9c9c9c">2 s</text>
+<line x1="170.0" y1="295.5" x2="770.0" y2="295.5" stroke="#303030" stroke-width="1"/>
+<text x="162.0" y="299.5" text-anchor="end" font-size="12" font-weight="400" fill="#9c9c9c">0.2 s</text>
+<line x1="170.0" y1="236.8" x2="770.0" y2="236.8" stroke="#303030" stroke-width="1"/>
+<text x="162.0" y="240.8" text-anchor="end" font-size="12" font-weight="400" fill="#9c9c9c">0.5 s</text>
+<line x1="170.0" y1="192.3" x2="770.0" y2="192.3" stroke="#303030" stroke-width="1"/>
+<text x="162.0" y="196.3" text-anchor="end" font-size="12" font-weight="400" fill="#9c9c9c">1 s</text>
+<line x1="170.0" y1="147.9" x2="770.0" y2="147.9" stroke="#303030" stroke-width="1"/>
+<text x="162.0" y="151.9" text-anchor="end" font-size="12" font-weight="400" fill="#9c9c9c">2 s</text>
 <line x1="170.0" y1="340.0" x2="770.0" y2="340.0" stroke="#474747" stroke-width="1"/>
 <text x="200.0" y="360.0" text-anchor="middle" font-size="12" font-weight="400" fill="#9c9c9c">none</text>
 <text x="267.5" y="360.0" text-anchor="middle" font-size="12" font-weight="400" fill="#9c9c9c">1024 MiB</text>
@@ -34,44 +34,44 @@
 <text x="686.0" y="82.0" text-anchor="start" font-size="12" font-weight="400" fill="#efefef">out of memory</text>
 <text x="162.0" y="410.0" text-anchor="end" font-size="12" font-weight="400" fill="#9c9c9c">cerberus-query, 8 threads</text>
 <text x="200.0" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.68 s</text>
-<line x1="200.0" y1="218.9" x2="200.0" y2="212.4" stroke="#338ced" stroke-width="1.5"/>
-<text x="267.5" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.63 s</text>
-<line x1="267.5" y1="220.0" x2="267.5" y2="206.6" stroke="#338ced" stroke-width="1.5"/>
-<text x="335.0" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.68 s</text>
-<line x1="335.0" y1="217.7" x2="335.0" y2="208.5" stroke="#338ced" stroke-width="1.5"/>
-<text x="402.5" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.71 s</text>
-<line x1="402.5" y1="212.4" x2="402.5" y2="208.0" stroke="#338ced" stroke-width="1.5"/>
-<text x="470.0" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.65 s</text>
-<line x1="470.0" y1="221.3" x2="470.0" y2="206.8" stroke="#338ced" stroke-width="1.5"/>
-<text x="537.5" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.86 s</text>
-<line x1="537.5" y1="202.8" x2="537.5" y2="194.9" stroke="#338ced" stroke-width="1.5"/>
-<text x="605.0" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.05 s</text>
-<line x1="605.0" y1="188.4" x2="605.0" y2="179.9" stroke="#338ced" stroke-width="1.5"/>
-<text x="672.5" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.97 s</text>
-<line x1="672.5" y1="146.1" x2="672.5" y2="140.6" stroke="#338ced" stroke-width="1.5"/>
-<text x="740.0" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">2.67 s</text>
-<line x1="740.0" y1="127.1" x2="740.0" y2="119.2" stroke="#338ced" stroke-width="1.5"/>
-<path d="M200.0,214.1L267.5,219.0L335.0,214.2L402.5,211.6L470.0,217.4L537.5,198.7L605.0,186.1L672.5,144.8L740.0,124.8" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="200.0" cy="214.1" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
-<circle cx="267.5" cy="219.0" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
-<circle cx="335.0" cy="214.2" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
-<circle cx="402.5" cy="211.6" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
-<circle cx="470.0" cy="217.4" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
-<circle cx="537.5" cy="198.7" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
-<circle cx="605.0" cy="186.1" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
-<circle cx="672.5" cy="144.8" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
-<circle cx="740.0" cy="124.8" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<line x1="200.0" y1="222.5" x2="200.0" y2="205.6" stroke="#338ced" stroke-width="1.5"/>
+<text x="267.5" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.72 s</text>
+<line x1="267.5" y1="221.4" x2="267.5" y2="208.8" stroke="#338ced" stroke-width="1.5"/>
+<text x="335.0" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.73 s</text>
+<line x1="335.0" y1="218.2" x2="335.0" y2="202.0" stroke="#338ced" stroke-width="1.5"/>
+<text x="402.5" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.66 s</text>
+<line x1="402.5" y1="225.4" x2="402.5" y2="204.8" stroke="#338ced" stroke-width="1.5"/>
+<text x="470.0" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.69 s</text>
+<line x1="470.0" y1="222.3" x2="470.0" y2="204.9" stroke="#338ced" stroke-width="1.5"/>
+<text x="537.5" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.98 s</text>
+<line x1="537.5" y1="194.8" x2="537.5" y2="183.2" stroke="#338ced" stroke-width="1.5"/>
+<text x="605.0" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.22 s</text>
+<line x1="605.0" y1="182.4" x2="605.0" y2="166.4" stroke="#338ced" stroke-width="1.5"/>
+<text x="672.5" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.99 s</text>
+<line x1="672.5" y1="149.2" x2="672.5" y2="143.0" stroke="#338ced" stroke-width="1.5"/>
+<text x="740.0" y="410.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">2.94 s</text>
+<line x1="740.0" y1="125.8" x2="740.0" y2="119.0" stroke="#338ced" stroke-width="1.5"/>
+<path d="M200.0,216.6L267.5,213.2L335.0,212.1L402.5,219.0L470.0,215.9L537.5,193.3L605.0,179.4L672.5,148.1L740.0,123.2" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="200.0" cy="216.6" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="267.5" cy="213.2" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="335.0" cy="212.1" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="402.5" cy="219.0" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="470.0" cy="215.9" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="537.5" cy="193.3" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="605.0" cy="179.4" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="672.5" cy="148.1" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="740.0" cy="123.2" r="4.5" fill="#338ced" stroke="#191919" stroke-width="2"/>
 <text x="162.0" y="430.0" text-anchor="end" font-size="12" font-weight="400" fill="#9c9c9c">DuckDB 2.0.1, 8 threads</text>
-<text x="200.0" y="430.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.46 s</text>
-<line x1="200.0" y1="243.4" x2="200.0" y2="236.6" stroke="#e76624" stroke-width="1.5"/>
-<text x="267.5" y="430.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.45 s</text>
-<line x1="267.5" y1="251.3" x2="267.5" y2="235.5" stroke="#e76624" stroke-width="1.5"/>
-<text x="335.0" y="430.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.46 s</text>
-<line x1="335.0" y1="245.7" x2="335.0" y2="231.8" stroke="#e76624" stroke-width="1.5"/>
-<text x="402.5" y="430.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.50 s</text>
-<line x1="402.5" y1="241.1" x2="402.5" y2="229.2" stroke="#e76624" stroke-width="1.5"/>
-<text x="470.0" y="430.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.64 s</text>
-<line x1="470.0" y1="219.9" x2="470.0" y2="217.2" stroke="#e76624" stroke-width="1.5"/>
+<text x="200.0" y="430.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.53 s</text>
+<line x1="200.0" y1="250.1" x2="200.0" y2="220.6" stroke="#e76624" stroke-width="1.5"/>
+<text x="267.5" y="430.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.47 s</text>
+<line x1="267.5" y1="244.8" x2="267.5" y2="229.5" stroke="#e76624" stroke-width="1.5"/>
+<text x="335.0" y="430.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.54 s</text>
+<line x1="335.0" y1="241.0" x2="335.0" y2="217.5" stroke="#e76624" stroke-width="1.5"/>
+<text x="402.5" y="430.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.54 s</text>
+<line x1="402.5" y1="242.4" x2="402.5" y2="220.2" stroke="#e76624" stroke-width="1.5"/>
+<text x="470.0" y="430.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">0.69 s</text>
+<line x1="470.0" y1="230.2" x2="470.0" y2="214.7" stroke="#e76624" stroke-width="1.5"/>
 <line x1="532.5" y1="431.0" x2="542.5" y2="421.0" stroke="#dc3c3d" stroke-width="2.5"/>
 <line x1="532.5" y1="421.0" x2="542.5" y2="431.0" stroke="#dc3c3d" stroke-width="2.5"/>
 <line x1="600.0" y1="431.0" x2="610.0" y2="421.0" stroke="#dc3c3d" stroke-width="2.5"/>
@@ -80,38 +80,38 @@
 <line x1="667.5" y1="421.0" x2="677.5" y2="431.0" stroke="#dc3c3d" stroke-width="2.5"/>
 <line x1="735.0" y1="431.0" x2="745.0" y2="421.0" stroke="#dc3c3d" stroke-width="2.5"/>
 <line x1="735.0" y1="421.0" x2="745.0" y2="431.0" stroke="#dc3c3d" stroke-width="2.5"/>
-<path d="M200.0,239.6L267.5,241.8L335.0,240.0L402.5,235.0L470.0,218.7" fill="none" stroke="#e76624" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="200.0" cy="239.6" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
-<circle cx="267.5" cy="241.8" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
-<circle cx="335.0" cy="240.0" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
-<circle cx="402.5" cy="235.0" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
-<circle cx="470.0" cy="218.7" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<path d="M200.0,233.5L267.5,241.0L335.0,232.2L402.5,231.8L470.0,216.1" fill="none" stroke="#e76624" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="200.0" cy="233.5" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="267.5" cy="241.0" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="335.0" cy="232.2" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="402.5" cy="231.8" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="470.0" cy="216.1" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
 <text x="162.0" y="450.0" text-anchor="end" font-size="12" font-weight="400" fill="#9c9c9c">DuckDB 2.0.1, 1 thread</text>
-<text x="200.0" y="450.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.08 s</text>
-<line x1="200.0" y1="199.9" x2="200.0" y2="179.1" stroke="#00a888" stroke-width="1.5"/>
-<text x="267.5" y="450.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.11 s</text>
-<line x1="267.5" y1="185.1" x2="267.5" y2="181.7" stroke="#00a888" stroke-width="1.5"/>
-<text x="335.0" y="450.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.08 s</text>
-<line x1="335.0" y1="185.0" x2="335.0" y2="180.0" stroke="#00a888" stroke-width="1.5"/>
-<text x="402.5" y="450.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.14 s</text>
-<line x1="402.5" y1="191.9" x2="402.5" y2="171.5" stroke="#00a888" stroke-width="1.5"/>
-<text x="470.0" y="450.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.29 s</text>
-<line x1="470.0" y1="176.0" x2="470.0" y2="167.6" stroke="#00a888" stroke-width="1.5"/>
-<text x="537.5" y="450.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.40 s</text>
-<line x1="537.5" y1="176.1" x2="537.5" y2="161.9" stroke="#00a888" stroke-width="1.5"/>
-<text x="605.0" y="450.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.61 s</text>
-<line x1="605.0" y1="160.4" x2="605.0" y2="152.0" stroke="#00a888" stroke-width="1.5"/>
+<text x="200.0" y="450.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.09 s</text>
+<line x1="200.0" y1="187.1" x2="200.0" y2="182.9" stroke="#00a888" stroke-width="1.5"/>
+<text x="267.5" y="450.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.09 s</text>
+<line x1="267.5" y1="187.8" x2="267.5" y2="181.8" stroke="#00a888" stroke-width="1.5"/>
+<text x="335.0" y="450.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.12 s</text>
+<line x1="335.0" y1="186.2" x2="335.0" y2="182.6" stroke="#00a888" stroke-width="1.5"/>
+<text x="402.5" y="450.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.29 s</text>
+<line x1="402.5" y1="186.6" x2="402.5" y2="175.5" stroke="#00a888" stroke-width="1.5"/>
+<text x="470.0" y="450.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.36 s</text>
+<line x1="470.0" y1="179.3" x2="470.0" y2="165.1" stroke="#00a888" stroke-width="1.5"/>
+<text x="537.5" y="450.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.45 s</text>
+<line x1="537.5" y1="170.0" x2="537.5" y2="163.7" stroke="#00a888" stroke-width="1.5"/>
+<text x="605.0" y="450.0" text-anchor="middle" font-size="11" font-weight="400" fill="#efefef">1.73 s</text>
+<line x1="605.0" y1="158.5" x2="605.0" y2="149.5" stroke="#00a888" stroke-width="1.5"/>
 <line x1="667.5" y1="451.0" x2="677.5" y2="441.0" stroke="#dc3c3d" stroke-width="2.5"/>
 <line x1="667.5" y1="441.0" x2="677.5" y2="451.0" stroke="#dc3c3d" stroke-width="2.5"/>
 <line x1="735.0" y1="451.0" x2="745.0" y2="441.0" stroke="#dc3c3d" stroke-width="2.5"/>
 <line x1="735.0" y1="441.0" x2="745.0" y2="451.0" stroke="#dc3c3d" stroke-width="2.5"/>
-<path d="M200.0,183.9L267.5,182.4L335.0,184.3L402.5,180.9L470.0,172.7L537.5,167.3L605.0,158.0" fill="none" stroke="#00a888" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="200.0" cy="183.9" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
-<circle cx="267.5" cy="182.4" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
-<circle cx="335.0" cy="184.3" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
-<circle cx="402.5" cy="180.9" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
-<circle cx="470.0" cy="172.7" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
-<circle cx="537.5" cy="167.3" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
-<circle cx="605.0" cy="158.0" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
-<text x="24.0" y="493.0" text-anchor="start" font-size="11" font-weight="400" fill="#9c9c9c">Measured while other programs kept the machine busy (load average 23 before the run), so times are too long and noisy.</text>
+<path d="M200.0,186.9L267.5,187.0L335.0,184.9L402.5,175.8L470.0,172.8L537.5,168.3L605.0,157.1" fill="none" stroke="#00a888" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="200.0" cy="186.9" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="267.5" cy="187.0" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="335.0" cy="184.9" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="402.5" cy="175.8" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="470.0" cy="172.8" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="537.5" cy="168.3" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="605.0" cy="157.1" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<text x="24.0" y="493.0" text-anchor="start" font-size="11" font-weight="400" fill="#9c9c9c">Measured while other programs kept the machine busy (load average 19 before the run), so times are too long and noisy.</text>
 </svg>
