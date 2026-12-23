@@ -3,7 +3,7 @@
 // all threads; what a thread needs for itself lives in a LocalState.
 //
 // A pipeline runs in stages, one per operator, in order:
-//   flush(local)     every thread: no more input will be pushed into this operator
+//   flush(local)     every thread: this one will push no more into the operator
 //   prepare_drain()  one thread: how many tasks of held-back work are there?
 //   drain(task)      any thread, tasks in parallel, output pushed downstream
 //   finish()         one thread: release what is no longer needed
@@ -13,6 +13,7 @@
 #include <atomic>
 #include <deque>
 #include <memory>
+#include <mutex>
 #include <vector>
 
 #include "common/vector.h"
@@ -21,11 +22,25 @@
 
 namespace cq {
 
+// What a finished pipeline left in memory for one that has not started yet.
+// Nobody uses it meanwhile, so it can go to disk to make room.
+class IdleState {
+ public:
+  virtual size_t bytes() const = 0;
+  virtual void shrink() = 0;  // moves a part to disk
+
+ protected:
+  ~IdleState() = default;
+};
+
 struct QueryContext {
-  explicit QueryContext(MemoryManager& m, uint32_t batch = 2048, std::string spill_directory = {}, FaultInjection faults = {});
+  explicit QueryContext(MemoryManager& m, uint32_t batch = 2048, std::string spill_directory = {}, FaultInjection faults = {},
+                        uint32_t threads = 1);
 
   MemoryManager& memory;
   uint32_t batch_size;
+  uint32_t threads;
+  const uint32_t fail_thread;  // see FaultInjection
   size_t minimum_memory = 0;  // set by run_pipelines
   size_t chunk_size;  // largest regular row chunk, also the unit of spill I/O
   SpillFile spill;
@@ -35,10 +50,21 @@ struct QueryContext {
   // counters it reports to live as long as the query.
   std::deque<OperatorStats> stats;
 
+  // For an operator that was refused memory, before it spills its own: takes
+  // some from the largest idle state, provided that holds more than the
+  // operator does. So a hash table kept for later cannot starve what runs now,
+  // and is not given up for the last few bytes of something larger either.
+  bool reclaim_idle(const OperatorStats& running);
+  void set_idle(IdleState& state, bool idle);
+
   OperatorStats& add_stats(std::string name) {
     stats.emplace_back().name = std::move(name);
     return stats.back();
   }
+
+ private:
+  std::mutex idle_mutex_;
+  std::vector<IdleState*> idle_;
 };
 
 struct LocalState {
@@ -66,6 +92,8 @@ class Operator {
   // Memory beyond make_local that one thread needs to be sure to make progress.
   virtual size_t dynamic_minimum() const { return 0; }
 
+  // One thread, before the pipeline runs.
+  virtual void start() {}
   virtual void push(Batch&, LocalState&, Next&) {}
   virtual void flush(LocalState&) {}
   virtual size_t prepare_drain() { return 0; }
@@ -84,7 +112,7 @@ struct Pipeline {
 // Runs the pipelines in order. State that one pipeline leaves for a later one
 // (hash tables, groups, sorted runs) holds no guarantee, but what the pipelines
 // need to make progress is guaranteed from the start, so that state can never
-// starve them. Reduces the batch size if that need is large for the limit.
+// starve them. Reduces batch size and threads if that need is large for the limit.
 void run_pipelines(std::vector<Pipeline>& pipelines, QueryContext& context);
 
 }  // namespace cq

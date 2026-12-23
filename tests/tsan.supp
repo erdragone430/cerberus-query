@@ -1,2 +1,11 @@
 # DuckDB is a prebuilt binary TSan cannot see into; it is only the reference.
+# No engine code is ever called from it, so a stack with a DuckDB frame is never
+# about the engine.
 called_from_lib:libduckdb.so
+race:duckdb::
+mutex:duckdb::
+race:cq::ref::DuckDb
+mutex:cq::ref::DuckDb
+# DuckDB's threads wait on mutexes whose locking TSan did not see. This silences
+# only "unlock of an unlocked mutex"; data races are still reported.
+mutex:std::condition_variable::wait

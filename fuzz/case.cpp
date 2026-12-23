@@ -332,6 +332,7 @@ class Generator {
     static const std::vector<uint32_t> sizes = {1, 7, 2048, 0};
     q.batch_size = r_.pick(sizes);
     if (q.batch_size == 0) q.batch_size = static_cast<uint32_t>(1 + r_.below(5000));
+    q.threads = static_cast<uint32_t>(r_.chance(40) ? 1 : 2 + r_.below(7));
     if (r_.chance(60)) {
       const bool off = r_.chance(40);  // all off, or a random subset
       q.rules = {!off && r_.chance(50), !off && r_.chance(50), !off && r_.chance(50), !off && r_.chance(50)};
@@ -348,6 +349,12 @@ class Generator {
   Case c_;
   std::vector<Expression> scope_;
 };
+
+// "expression = column of another FROM item", which is all a hash join can use.
+bool is_join_key(const Expression& e) {
+  if (e.text != "$0 = $1" || !e.args[1].args.empty() || e.args[1].text.front() != 'a') return false;
+  return !e.args[0].mentions(e.args[1].text.substr(0, e.args[1].text.find('.')));
+}
 
 std::string conjunction(const std::vector<Expression>& all) {
   std::string s;
@@ -375,27 +382,36 @@ bool Expression::any_inexact() const {
   return inexact || std::any_of(args.begin(), args.end(), [](auto& a) { return a.any_inexact(); });
 }
 
-std::string Case::from(size_t sources) const {
+std::string Case::from(size_t sources, bool keys_only) const {
   std::string s = " FROM ";
   for (size_t i = 0; i < sources; ++i) {
     const Source& f = query.from[i];
     static const char* separators[] = {", ", " JOIN ", " LEFT JOIN "};
     if (i > 0) s += separators[f.kind];
     s += tables[f.table].name + " " + f.alias;
-    if (i > 0 && f.kind != Source::Comma) s += " ON " + conjunction(f.on);
+    if (i == 0 || f.kind == Source::Comma) continue;
+    std::vector<Expression> on;
+    std::copy_if(f.on.begin(), f.on.end(), std::back_inserter(on), [&](auto& e) { return !keys_only || is_join_key(e); });
+    s += " ON " + (on.empty() ? "true" : conjunction(on));
   }
   return s;
+}
+
+uint64_t Case::cross_product() const {
+  uint64_t rows = 1;
+  for (const auto& source : query.from) rows *= std::max<size_t>(tables[source.table].rows.size(), 1);
+  return rows;
 }
 
 std::string Case::join_prefix(size_t sources) const {
   std::vector<Expression> equalities;
   for (const auto& e : query.where) {
-    if (e.text != "$0 = $1" || !e.args[1].args.empty() || e.args[1].text.front() != 'a') continue;
+    if (!is_join_key(e)) continue;
     bool later = false;
     for (size_t i = sources; i < query.from.size(); ++i) later |= e.mentions(query.from[i].alias);
     if (!later) equalities.push_back(e);
   }
-  return from(sources) + (equalities.empty() ? "" : " WHERE " + conjunction(equalities));
+  return from(sources, true) + (equalities.empty() ? "" : " WHERE " + conjunction(equalities));
 }
 
 std::string Case::from_where() const {
@@ -448,7 +464,7 @@ std::string Case::insert_sql() const {
 Case generate(uint64_t seed) { return Generator(seed).run(); }
 
 std::string to_string(const QueryConfig& c) {
-  std::string s = "--batch-size " + std::to_string(c.batch_size);
+  std::string s = "--batch-size " + std::to_string(c.batch_size) + " --threads " + std::to_string(c.threads);
   if (!c.rules.filter_pushdown) s += " --without filter_pushdown";
   if (!c.rules.projection_pushdown) s += " --without projection_pushdown";
   if (!c.rules.row_group_skipping) s += " --without row_group_skipping";
@@ -462,9 +478,11 @@ std::string to_string(const QueryConfig& c) {
 
 QueryConfig parse_config(const std::string& text) {
   QueryConfig c;
+  c.threads = 1;
   std::istringstream in(text);
   for (std::string name, value; in >> name >> value;) {
     if (name == "--batch-size") c.batch_size = static_cast<uint32_t>(std::stoul(value));
+    else if (name == "--threads") c.threads = static_cast<uint32_t>(std::stoul(value));
     else if (name == "--memory-limit") c.memory_limit = std::stoull(value);
     else if (name == "--spill-fail-after") c.faults.spill_fail_after = std::stoull(value);
     else if (name == "--disk-full") c.faults.disk_full = true;

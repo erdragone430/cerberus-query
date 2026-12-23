@@ -11,15 +11,30 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        preset: [release, asan]
+        preset: [release, asan, tsan]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .deps
+          key: deps-${{ matrix.preset == 'tsan' && 'tsan' || 'release' }}-${{ hashFiles('scripts/build_deps.sh') }}
+      - run: sudo apt-get update && sudo apt-get install -y g++-13=13.3.0-6ubuntu2~24.04.2 cmake make curl
+      - run: scripts/ci.sh ${{ matrix.preset }}
+
+  reproduce:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with:
           path: .deps
           key: deps-release-${{ hashFiles('scripts/build_deps.sh') }}
-      - run: sudo apt-get update && sudo apt-get install -y g++-13=13.3.0-6ubuntu2~24.04.2 cmake make curl
-      - run: scripts/ci.sh ${{ matrix.preset }}
+      - run: sudo apt-get update && sudo apt-get install -y g++-13=13.3.0-6ubuntu2~24.04.2 cmake make curl python3-venv
+      - run: ./reproduce.sh --quick
+      - uses: actions/upload-artifact@v4
+        with:
+          name: charts
+          path: build/quick
 
   nightly-fuzz:
     if: github.event_name == 'schedule'

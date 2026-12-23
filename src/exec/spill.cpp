@@ -88,6 +88,7 @@ PartitionedRows::PartitionedRows(const RowLayout& layout, QueryContext& context,
 }
 
 void PartitionedRows::make_room(std::atomic<uint32_t>& spilled) {
+  if (context_.reclaim_idle(stats_)) return;
   const uint32_t mask = spilled.load(std::memory_order_relaxed);
   size_t best = kPartitions;
   size_t best_bytes = 0;

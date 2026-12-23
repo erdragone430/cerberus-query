@@ -18,7 +18,7 @@ class ScanOperator final : public Operator {
                const std::vector<ExprPtr>& skip = {});
 
   std::unique_ptr<LocalState> make_local(MemoryClient& client) override;
-  size_t dynamic_minimum() const override { return table_->decode_memory(columns_); }
+  size_t dynamic_minimum() const override { return decode_memory_; }
   size_t prepare_drain() override { return row_groups_.size(); }
   void drain(size_t task, LocalState& local, Next& next) override;
 
@@ -27,6 +27,7 @@ class ScanOperator final : public Operator {
   std::shared_ptr<const ParquetTable> table_;
   std::vector<int> columns_;
   std::vector<int> row_groups_;
+  const size_t decode_memory_;
 };
 
 }  // namespace cq

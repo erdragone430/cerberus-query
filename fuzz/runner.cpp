@@ -39,7 +39,13 @@ std::optional<Failure> Runner::run(const Case& c, Totals& totals) {
     ++totals.skipped;
     return std::nullopt;
   }
-  return check(copy_options, c.sql(), order_keys(c.query), c.configs, c.headroom, totals);
+  // The check above follows the FROM clause. Another join order with no filter
+  // pushed down can meet the full cross product.
+  auto configs = c.configs;
+  for (auto& config : configs) {
+    if (!config.rules.filter_pushdown && c.cross_product() > 10 * kMaxRows) config.rules.join_order = false;
+  }
+  return check(copy_options, c.sql(), order_keys(c.query), configs, c.headroom, totals);
 }
 
 std::optional<Failure> Runner::replay(const std::string& script, Totals& totals) {
@@ -48,6 +54,7 @@ std::optional<Failure> Runner::replay(const std::string& script, Totals& totals)
   std::vector<std::pair<std::string, std::string>> copy_options;
   std::vector<ref::OrderKey> order;
   std::vector<QueryConfig> configs;
+  std::vector<double> headroom;  // like a memory limit, but a multiple of the query's minimum
   std::istringstream lines(script.substr(0, query));
   for (std::string line; std::getline(lines, line);) {
     std::istringstream words(line);
@@ -55,6 +62,9 @@ std::optional<Failure> Runner::replay(const std::string& script, Totals& totals)
     words >> dashes >> what;
     std::string rest;
     if (what == "settings:" && std::getline(words, rest)) configs.push_back(parse_config(rest));
+    if (what == "headroom") {
+      for (double h; words >> h;) headroom.push_back(h);
+    }
     if (what == "copy") {
       std::string table;
       words >> table >> std::ws;
@@ -68,7 +78,7 @@ std::optional<Failure> Runner::replay(const std::string& script, Totals& totals)
   db_.run(script.substr(0, query));
   std::string sql = script.substr(query + 9);
   sql.erase(sql.find_last_of(';'));
-  return check(copy_options, sql, order, configs, {}, totals);
+  return check(copy_options, sql, order, configs, headroom, totals);
 }
 
 std::optional<Failure> Runner::check(const std::vector<std::pair<std::string, std::string>>& copy_options, const std::string& sql,
@@ -82,6 +92,15 @@ std::optional<Failure> Runner::check(const std::vector<std::pair<std::string, st
   ref::Rows expected;
   try {
     expected = db_.query(sql);
+    // DuckDB 2.0.1 sometimes loses the LIMIT above a left join with an empty
+    // side. More rows than the limit are certainly wrong: ask its plain plan.
+    const size_t limit = sql.rfind(" LIMIT ");
+    if (limit != std::string::npos && expected.size() > std::stoull(sql.substr(limit + 7))) {
+      ++totals.reference_errors;
+      db_.run("PRAGMA disable_optimizer");
+      expected = db_.query(sql);
+      db_.run("PRAGMA enable_optimizer");
+    }
   } catch (const std::exception& e) {
     const std::string message = e.what();
     // Overflow is data-dependent and may be raised for rows we never evaluate.
@@ -205,10 +224,12 @@ Case Runner::shrink(Case c, const Failure& failure, double max_seconds) {
     if (c.query.distinct) attempt([](Case& x) { x.query.distinct = false; });
     if (c.query.in) attempt([](Case& x) { x.query.in.reset(); });
     if (c.query.in && !c.query.in->where.empty()) attempt([](Case& x) { x.query.in->where.clear(); });
-    drop_each([](Case& x) -> auto& { return x.query.order; });
+    // Without its order, a query with LIMIT may return any rows.
+    if (!c.query.limit && !c.query.offset) drop_each([](Case& x) -> auto& { return x.query.order; });
     drop_each([](Case& x) -> auto& { return x.query.having; });
     drop_each([](Case& x) -> auto& { return x.query.where; });
     for (size_t i = c.query.select.size(); i-- > 0 && c.query.select.size() > 1;) {
+      if (c.query.limit || c.query.offset) break;
       attempt([&](Case& x) {
         x.query.select.erase(x.query.select.begin() + static_cast<std::ptrdiff_t>(i));
         if (i < x.query.groups) --x.query.groups;
@@ -247,6 +268,7 @@ Case Runner::shrink(Case c, const Failure& failure, double max_seconds) {
         }
       }
     }
+    if (c.configs[0].threads != 1) attempt([](Case& x) { x.configs[0].threads = 1; });
     if (c.configs[0].batch_size != 2048) attempt([](Case& x) { x.configs[0].batch_size = 2048; });
     for (auto rule : {&OptimizerRules::filter_pushdown, &OptimizerRules::projection_pushdown, &OptimizerRules::row_group_skipping,
                       &OptimizerRules::join_order}) {

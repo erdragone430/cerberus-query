@@ -103,11 +103,12 @@ struct Case {
   // The first `sources` FROM items joined on their equalities only: how large
   // an intermediate result can get, whatever the filters do.
   std::string join_prefix(size_t sources) const;
+  uint64_t cross_product() const;  // rows of all FROM items multiplied
   std::string create_sql() const;  // CREATE TABLE statements
   std::string insert_sql() const;
 
  private:
-  std::string from(size_t sources) const;
+  std::string from(size_t sources, bool keys_only = false) const;
 };
 
 Case generate(uint64_t seed);

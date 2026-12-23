@@ -1,4 +1,5 @@
 // Command line front end. See usage().
+#include <fstream>
 #include <iostream>
 #include <iterator>
 
@@ -13,10 +14,12 @@ int usage() {
                "  --data DIR          register every DIR/*.parquet as a table (default: .)\n"
                "  --table NAME=FILE   register one table\n"
                "  --batch-size N      rows per batch (default: 2048)\n"
+               "  --threads N         at most (default: one per hardware thread)\n"
                "  --memory-limit SIZE such as 64MB (default: unlimited)\n"
                "  --spill-dir DIR     where temporary files go (default: the system's)\n"
                "  --without RULE      turn off an optimizer rule: filter_pushdown, projection_pushdown,\n"
                "                      row_group_skipping or join_order (can be repeated)\n"
+               "  --trace FILE        write time, tracked memory, process memory and spilled bytes as CSV\n"
                "  --quiet             print only the statistics\n";
   return 2;
 }
@@ -28,6 +31,7 @@ int main(int argc, char** argv) {
   std::vector<std::pair<std::string, std::string>> tables;
   cq::QueryConfig config;
   bool quiet = false;
+  std::ofstream trace;
   try {
     for (int i = 1; i < argc; ++i) {
       const std::string arg = argv[i];
@@ -42,7 +46,9 @@ int main(int argc, char** argv) {
         if (eq == std::string::npos) return usage();
         tables.emplace_back(t.substr(0, eq), t.substr(eq + 1));
       } else if (arg == "--batch-size") config.batch_size = static_cast<uint32_t>(std::stoul(value()));
+      else if (arg == "--threads") config.threads = static_cast<uint32_t>(std::stoul(value()));
       else if (arg == "--memory-limit") config.memory_limit = cq::parse_bytes(value());
+      else if (arg == "--trace") trace.open(value());
       else if (arg == "--spill-dir") config.spill_directory = value();
       else if (arg == "--without") {
         const std::string rule = value();
@@ -57,6 +63,14 @@ int main(int argc, char** argv) {
     }
     if (sql.empty()) sql.assign(std::istreambuf_iterator<char>(std::cin), {});
 
+    if (trace.is_open()) {
+      trace << "seconds,tracked,process,spilled\n";
+      config.on_progress = [&](const cq::Progress& p) {
+        uint64_t total = 0, resident = 0;
+        std::ifstream("/proc/self/statm") >> total >> resident;
+        trace << p.seconds << "," << p.tracked_memory << "," << resident * 4096 << "," << p.spilled_bytes << "\n";
+      };
+    }
     cq::Engine engine;
     if (!data.empty() || tables.empty()) engine.register_directory(data.empty() ? "." : data);
     for (const auto& [name, file] : tables) engine.register_table(name, file);
@@ -69,7 +83,7 @@ int main(int argc, char** argv) {
         std::cout << "\n";
       }
     }
-    std::cerr << r.rows.size() << " rows, " << r.seconds << " s, peak memory " << r.peak_memory << " bytes, spilled " << r.spilled_bytes << " bytes\n";
+    std::cerr << r.rows.size() << " rows, " << r.seconds << " s, " << r.threads << " threads, peak memory " << r.peak_memory << " bytes, spilled " << r.spilled_bytes << " bytes\n";
   } catch (const cq::Error& e) {
     std::cerr << "error: " << e.what() << "\n";
     return e.kind == cq::ErrorKind::OutOfMemory ? 3 : 1;

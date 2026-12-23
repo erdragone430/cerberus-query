@@ -170,6 +170,14 @@ TEST_CASE("sql: explain analyze") {
   CHECK(p.error("EXPLAIN (ANALYZE, BUFFERS) SELECT 1 FROM t") == ErrorKind::Unsupported);
 }
 
+TEST_CASE("sql: progress is reported") {
+  Sample p;
+  int calls = 0;
+  p.config.on_progress = [&](const Progress& at) { calls += at.seconds >= 0; };
+  p.engine.query("SELECT count(*) FROM t", p.config);
+  CHECK(calls > 0);
+}
+
 TEST_CASE("sql: explain") {
   Sample p;
   const auto r = p.engine.query("EXPLAIN SELECT t.s, count(*) AS n FROM t JOIN u ON t.a = u.a WHERE t.id < 9 GROUP BY t.s ORDER BY n DESC LIMIT 3");

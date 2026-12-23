@@ -36,13 +36,48 @@ extern "C" void on_crash(int signal) {
 int usage() {
   std::cerr << "usage: fuzz [--seed N] [--cases N] [--seconds S] [--save DIR] [--print]\n"
                "       fuzz --replay FILE...\n"
+               "       fuzz --seed N --cases N --matrix FILE\n"
                "  --seed N     first seed (default: random, printed)\n"
                "  --cases N    number of consecutive seeds (default: 1 with --seed, else unlimited)\n"
                "  --seconds S  stop after S seconds\n"
                "  --save DIR   write shrunk failures there\n"
                "  --print      print each query\n"
+               "  --matrix     run each case under every combination of threads, memory limit and batch\n"
+               "               size instead of random ones, and write the counts as CSV\n"
                "  --replay     run scripts written by --save instead\n";
   return 2;
+}
+
+// Every setting for every case. A limit of 1 is the least the query accepts.
+int run_matrix(cq::fuzz::Runner& runner, uint64_t seed, uint64_t cases, const std::string& path) {
+  std::ofstream out(path);
+  out << "threads,limit,batch_size,queries,mismatches,out_of_memory,spilled\n";
+  int bad = 0;
+  std::vector<cq::fuzz::Case> all;
+  for (uint64_t s = seed; s < seed + cases; ++s) all.push_back(cq::fuzz::generate(s));
+  for (const uint32_t threads : {1u, 2u, 4u, 8u}) {
+    for (const double limit : {0.0, 4.0, 1.5, 1.0}) {
+      for (const uint32_t batch : {1u, 7u, 2048u}) {
+        cq::fuzz::Totals totals;
+        uint64_t mismatches = 0;
+        for (auto& c : all) {
+          c.configs.resize(1);
+          c.configs[0] = {};
+          c.configs[0].threads = threads;
+          c.configs[0].batch_size = batch;
+          c.headroom = {limit};
+          if (const auto failure = runner.run(c, totals)) {
+            ++mismatches;
+            std::cout << "FAILURE: " << failure->message << "\n  " << cq::fuzz::to_string(failure->config) << "\n  " << c.sql() << std::endl;
+          }
+        }
+        bad += mismatches > 0;
+        out << threads << "," << limit << "," << batch << "," << totals.runs << "," << mismatches << "," << totals.out_of_memory << ","
+            << totals.spilled << std::endl;
+      }
+    }
+  }
+  return bad == 0 ? 0 : 1;
 }
 
 }  // namespace
@@ -52,7 +87,7 @@ int main(int argc, char** argv) {
   uint64_t seed = std::random_device{}() | uint64_t{std::random_device{}()} << 32;
   uint64_t cases = 0;
   double seconds = 0;
-  std::string save;
+  std::string save, matrix;
   bool print = false;
   std::vector<std::string> scripts;
   for (int i = 1; i < argc; ++i) {
@@ -75,6 +110,7 @@ int main(int argc, char** argv) {
       seconds = std::stod(argv[i]);
       if (cases <= 1) cases = UINT64_MAX;
     } else if (arg == "--save") save = argv[i];
+    else if (arg == "--matrix") matrix = argv[i];
     else return usage();
   }
   if (cases == 0) cases = UINT64_MAX;
@@ -110,6 +146,11 @@ int main(int argc, char** argv) {
     return failed == 0 ? 0 : 1;
   }
   std::cout << "first seed " << seed << std::endl;
+  if (!matrix.empty()) {
+    const int bad = run_matrix(runner, seed, cases, matrix);
+    std::filesystem::remove_all(directory);
+    return bad;
+  }
   const auto start = Clock::now();
   uint64_t failures = 0;
   for (uint64_t k = 0; k < cases && failures < 5; ++k) {
@@ -140,6 +181,6 @@ int main(int argc, char** argv) {
   std::cout << totals.cases << " cases, " << totals.runs << " runs compared (" << totals.nonempty << " with rows), " << totals.skipped
             << " cases skipped, " << totals.engine_overflow << " runs ended in overflow, " << failures << " failures\n"
             << totals.limited << " runs had a memory limit; " << totals.spilled << " spilled and completed, " << totals.out_of_memory
-            << " ended out of memory, " << totals.io_errors << " in an injected I/O error" << std::endl;
+            << " ended out of memory, " << totals.io_errors << " in an injected I/O error; DuckDB ignored a LIMIT " << totals.reference_errors << " times" << std::endl;
   return failures == 0 ? 0 : 1;
 }

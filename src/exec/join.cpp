@@ -521,14 +521,13 @@ void JoinBuild::push(Batch& batch, LocalState& local, Next&) {
 
 void JoinBuild::flush(LocalState& local) {
   auto& l = static_cast<BuildLocal&>(local);
-  std::lock_guard lock(mutex_);
-  if (!state_->client) state_->client = std::make_unique<MemoryClient>(context_.memory, &stats);
   for (size_t p = 0; p < kPartitions; ++p) {
     RowStore& rows = l.partitions.store(p);
     if ((state_->spilled.load(std::memory_order_relaxed) >> p & 1) != 0 || !rows.try_transfer(*state_->client)) {
       state_->spilled.fetch_or(1u << p, std::memory_order_relaxed);
       l.partitions.spill_partition(p);
     }
+    std::lock_guard lock(mutex_);
     if (const auto s = l.partitions.take_stream(p); !s.empty()) state_->build_streams[p].push_back(s);
     if (!rows.empty()) state_->partitions[p].push_back(std::move(rows));
   }
@@ -545,12 +544,30 @@ void JoinBuild::drain(size_t task, LocalState&, Next&) {
     for (const auto& s : stores) s.for_each([&](char* r) { insert(t, *state_, r); });
     return;
   }
-  // A partition is either all in memory or all on disk.
-  state_->spilled.fetch_or(1u << task, std::memory_order_relaxed);
+  state_->spill_partition(task);
+}
+
+// A partition is either all in memory or all on disk.
+void JoinState::spill_partition(size_t p) {
+  tables[p] = JoinTable();
+  spilled.fetch_or(1u << p, std::memory_order_relaxed);
   SpillStream stream;
-  for (auto& s : stores) spill(s, stream, context_, stats);
-  stores.clear();
-  state_->build_streams[task].push_back(stream);
+  for (auto& s : partitions[p]) spill(s, stream, *context, *client->stats());
+  partitions[p].clear();
+  build_streams[p].push_back(stream);
+}
+
+void JoinState::shrink() {
+  size_t largest = 0, most = 0;
+  for (size_t p = 0; p < kPartitions; ++p) {
+    size_t held = tables[p].slots.size();
+    for (const auto& s : partitions[p]) held += s.bytes();
+    if (held > most) {
+      largest = p;
+      most = held;
+    }
+  }
+  if (most > 0) spill_partition(largest);
 }
 
 std::unique_ptr<LocalState> JoinProbe::make_local(MemoryClient& client) {
@@ -567,9 +584,9 @@ void JoinProbe::push(Batch& batch, LocalState& local, Next& next) {
 void JoinProbe::flush(LocalState& local) {
   auto& l = static_cast<ProbeLocal&>(local);
   if (state_->spilled.load(std::memory_order_relaxed) == 0) return;
-  std::lock_guard lock(mutex_);
   for (size_t p = 0; p < kPartitions; ++p) {
     l.partitions.spill_partition(p);
+    std::lock_guard lock(mutex_);
     if (const auto s = l.partitions.take_stream(p); !s.empty()) state_->probe_streams[p].push_back(s);
   }
 }

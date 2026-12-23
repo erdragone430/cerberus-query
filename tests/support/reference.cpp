@@ -17,7 +17,14 @@ struct DuckDb::Handles {
 };
 
 DuckDb::DuckDb(const std::string& path) : handles_(std::make_unique<Handles>()) {
-  if (duckdb_open(path.empty() ? nullptr : path.c_str(), &handles_->db) != DuckDBSuccess ||
+  duckdb_config config = nullptr;
+  duckdb_create_config(&config);
+#ifdef __SANITIZE_THREAD__
+  duckdb_set_config(config, "threads", "1");  // TSan cannot follow its own threads
+#endif
+  const auto opened = duckdb_open_ext(path.empty() ? nullptr : path.c_str(), &handles_->db, config, nullptr);
+  duckdb_destroy_config(&config);
+  if (opened != DuckDBSuccess ||
       duckdb_connect(handles_->db, &handles_->connection) != DuckDBSuccess) {
     throw std::runtime_error("cannot open DuckDB");
   }

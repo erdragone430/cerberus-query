@@ -405,7 +405,11 @@ void GroupTable::process(uint32_t n, Candidate candidate, Apply apply) {
   for (uint32_t i = 0; i < n; ++i) todo_[i] = i;
   int stuck = 0;  // rounds in a row that got nowhere
   while (num_todo_ > 0) {
-    const uint32_t in_round = num_todo_;
+    // Rows can take the memory they all need from each other: a new group, then
+    // room for its strings. One row alone cannot be blocked that way.
+    const uint32_t in_round = stuck >= 2 ? 1 : num_todo_;
+    const uint32_t postponed = num_todo_ - in_round;
+    num_todo_ = in_round;
     std::copy_n(todo_, in_round, round_);  // resolve() rewrites todo_
     resolve();
     uint32_t num = 0;
@@ -430,7 +434,14 @@ void GroupTable::process(uint32_t n, Candidate candidate, Apply apply) {
       packed_rows_[k] = rows_[index_[k]];
     }
     apply(Resolved{index_, packed_rows_, packed_, num});
-    if (num_todo_ == 0) break;
+    std::copy_n(todo_ + in_round, postponed, todo_ + num_todo_);
+    const bool refused = num_todo_ > 0;
+    num_todo_ += postponed;
+    if (!refused) {
+      stuck = 0;
+      continue;
+    }
+    if (context_.reclaim_idle(stats_)) continue;
     stuck = num > 0 ? 0 : stuck + 1;
     if (stuck > 2 || !evict(stuck == 2)) {
       throw Error(ErrorKind::OutOfMemory, "out of memory: one group does not fit in " + format_bytes(context_.memory.limit()));
@@ -593,13 +604,12 @@ void AggregateSink::push(Batch& batch, LocalState& local, Next&) {
 
 void AggregateSink::flush(LocalState& local) {
   auto& table = static_cast<SinkLocal&>(local).table;
-  std::lock_guard lock(mutex_);
-  if (!state_->client) state_->client = std::make_unique<MemoryClient>(context_.memory, &stats);
   for (size_t p = 0; p < kPartitions; ++p) {
     GroupPartition& part = table.partitions()[p];
     part.slots = Buffer();
     // What cannot stay in memory until the groups are read goes to disk.
     if (!part.rows.try_transfer(*state_->client)) table.spill_partition(part);
+    std::lock_guard lock(mutex_);
     if (!part.rows.empty()) state_->partitions[p].push_back(std::move(part.rows));
     if (!part.spilled.empty()) state_->spilled[p].push_back(part.spilled);
   }
@@ -616,6 +626,8 @@ size_t AggregateSource::prepare_drain() {
       if (state_->spilled[p].empty() != on_disk) order_.push_back(p);
     }
   }
+  no_input_ = true;
+  for (size_t p = 0; p < kPartitions; ++p) no_input_ &= state_->partitions[p].empty() && state_->spilled[p].empty();
   return kPartitions;
 }
 
@@ -624,13 +636,9 @@ void AggregateSource::drain(size_t task, LocalState& local, Next& next) {
   auto& stores = state_->partitions[order_[task]];
   auto& streams = state_->spilled[order_[task]];
   // Without GROUP BY there is always exactly one row, even for no input.
-  if (state_->layout.num_keys() == 0) {
-    bool empty = true;
-    for (size_t p = 0; p < kPartitions; ++p) empty &= state_->partitions[p].empty() && state_->spilled[p].empty();
-    if (empty) {
-      if (task == 0) l.emitter.emit_empty_group(next);
-      return;
-    }
+  if (no_input_) {
+    if (task == 0 && state_->layout.num_keys() == 0) l.emitter.emit_empty_group(next);
+    return;
   }
   if (streams.empty() && stores.size() == 1) {
     l.emitter.emit(stores[0], next);

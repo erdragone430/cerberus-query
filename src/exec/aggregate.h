@@ -149,7 +149,9 @@ struct AggregateState {
 class AggregateSink final : public Operator {
  public:
   AggregateSink(QueryContext& context, std::shared_ptr<AggregateState> state)
-      : Operator(context, "Aggregate"), context_(context), state_(std::move(state)) {}
+      : Operator(context, "Aggregate"), context_(context), state_(std::move(state)) {
+    state_->client = std::make_unique<MemoryClient>(context.memory, &stats);
+  }
   std::unique_ptr<LocalState> make_local(MemoryClient& client) override;
   size_t dynamic_minimum() const override { return 4 * context_.chunk_size; }
   void push(Batch& batch, LocalState& local, Next& next) override;
@@ -174,6 +176,7 @@ class AggregateSource final : public Operator {
   QueryContext& context_;
   std::shared_ptr<AggregateState> state_;
   std::vector<size_t> order_;  // of the partitions
+  bool no_input_ = false;
 };
 
 }  // namespace cq

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
+#include <thread>
 
 #include "optimizer/optimizer.h"
 #include "plan/physical.h"
@@ -31,6 +32,7 @@ size_t Engine::register_directory(const std::string& directory) {
 
 QueryResult Engine::query(const std::string& sql, const QueryConfig& config, RowCallback on_row) const {
   if (config.memory_limit > MemoryManager::kUnlimited) throw Error(ErrorKind::InvalidSql, "memory limit too large");
+  if (config.threads > 1024) throw Error(ErrorKind::InvalidSql, "at most 1024 threads are supported");
   if (config.batch_size == 0 || config.batch_size > (1u << 20)) {
     throw Error(ErrorKind::InvalidSql, "batch size must be between 1 and 1048576");
   }
@@ -53,15 +55,29 @@ QueryResult Engine::query(const std::string& sql, const QueryConfig& config, Row
   }
   for (const auto& f : plan->fields) result.columns.push_back({f.name, f.type});
 
+  const uint32_t threads = config.threads == 0 ? std::max(1u, std::thread::hardware_concurrency()) : config.threads;
   MemoryManager memory(config.memory_limit == 0 ? MemoryManager::kUnlimited : config.memory_limit);
   memory.refuse_nth_reservation(config.faults.refuse_reservation);
   try {
-    QueryContext context(memory, config.batch_size, config.spill_directory, config.faults);
+    QueryContext context(memory, config.batch_size, config.spill_directory, config.faults, threads);
     context.measure_time = statement.analyze;
     auto pipelines = build_pipelines(*plan, context, statement.analyze ? [](const std::vector<Value>&) {} : on_row);
-    run_pipelines(pipelines, context);
+    {
+      std::jthread sampler;
+      if (config.on_progress) {
+        sampler = std::jthread([&](std::stop_token stop) {
+          do {  // at least once, however short the query
+            const std::chrono::duration<double> elapsed = std::chrono::steady_clock::now() - start;
+            config.on_progress({elapsed.count(), memory.used(), context.spill.bytes_written()});
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+          } while (!stop.stop_requested());
+        });
+      }
+      run_pipelines(pipelines, context);
+    }
     result.spilled_bytes = context.spill.bytes_written();
     result.minimum_memory = context.minimum_memory;
+    result.threads = context.threads;
     if (statement.analyze) print_plan(true);
   } catch (...) {
     if (memory.used() != 0) throw Error(ErrorKind::Internal, "memory accounting leak after an error");

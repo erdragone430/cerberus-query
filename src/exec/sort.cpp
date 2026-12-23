@@ -245,7 +245,9 @@ void merge(const SortState& state, Cursors& cursors, OnRow on_row, BeforeReload 
 }  // namespace
 
 SortSink::SortSink(QueryContext& context, std::shared_ptr<SortState> state)
-    : Operator(context, "Sort"), context_(context), state_(std::move(state)), keep_(state_->keep()) {}
+    : Operator(context, "Sort"), context_(context), state_(std::move(state)), keep_(state_->keep()) {
+  state_->client = std::make_unique<MemoryClient>(context.memory, &stats);
+}
 
 std::unique_ptr<LocalState> SortSink::make_local(MemoryClient& client) {
   return std::make_unique<SortLocal>(context_, *state_, client, stats);
@@ -296,6 +298,7 @@ void SortSink::push(Batch& batch, LocalState& local, Next&) {
       }
     }
     if (from == n) break;
+    if (context_.reclaim_idle(stats)) continue;
     if (l.run.count == 0) {
       throw Error(ErrorKind::OutOfMemory, "out of memory: one row does not fit in " + format_bytes(context_.memory.limit()));
     }
@@ -306,16 +309,12 @@ void SortSink::push(Batch& batch, LocalState& local, Next&) {
 
 void SortSink::flush(LocalState& local) {
   auto& l = static_cast<SortLocal&>(local);
-  if (l.run.count > 0) l.sort();
-  std::lock_guard lock(mutex_);
-  if (!state_->client) state_->client = std::make_unique<MemoryClient>(context_.memory, &stats);
   if (l.run.count > 0) {
-    if (l.run.rows.try_transfer(*state_->client) && l.run.entries.try_transfer(*state_->client)) {
-      state_->runs.push_back(std::move(l.run));
-    } else {
-      l.spill_run(keep_);
-    }
+    l.sort();
+    if (!l.run.rows.try_transfer(*state_->client) || !l.run.entries.try_transfer(*state_->client)) l.spill_run(keep_);
   }
+  std::lock_guard lock(mutex_);
+  if (l.run.count > 0) state_->runs.push_back(std::move(l.run));
   state_->spilled.insert(state_->spilled.end(), l.spilled.begin(), l.spilled.end());
 }
 

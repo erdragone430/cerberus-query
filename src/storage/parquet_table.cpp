@@ -7,7 +7,10 @@
 #include <parquet/statistics.h>
 
 #include <algorithm>
+#include <array>
 #include <cstdlib>
+#include <fstream>
+#include <optional>
 
 #include "plan/expr.h"
 
@@ -77,6 +80,77 @@ int128 from_big_endian(const uint8_t* p, int len) {
   return v;
 }
 
+struct Dictionary {
+  uint64_t bytes = 0;  // uncompressed
+  uint64_t values = 0;
+};
+
+// Reads the start of a page header, a Thrift struct in compact encoding: field
+// 1 is the page type, 2 the uncompressed and 3 the compressed size, 4 a
+// checksum, 7 a struct whose field 1 is the number of dictionary entries.
+// Empty if the bytes are anything else. No dictionary: zero values.
+std::optional<Dictionary> parse_dictionary_header(const uint8_t* p, const uint8_t* end) {
+  Dictionary d;
+  int field = 0;
+  bool inner = false;
+  while (p < end) {
+    const int type = *p & 15, delta = *p >> 4;
+    ++p;
+    if (delta == 0) return std::nullopt;  // the end of the struct, or a field number we do not expect
+    field += delta;
+    if (field == 7 && type == 12 && !inner) {
+      inner = true;
+      field = 0;
+      continue;
+    }
+    if (type != 5) return std::nullopt;
+    uint64_t v = 0;
+    for (int shift = 0;; shift += 7) {
+      if (p == end || shift > 28) return std::nullopt;
+      v |= static_cast<uint64_t>(*p & 127) << shift;
+      if (*p++ < 128) break;
+    }
+    if (v % 2 != 0 && field != 4) return std::nullopt;  // zigzag: negative
+    v /= 2;
+    if (inner) {
+      if (field != 1) return std::nullopt;
+      d.values = v;
+      return d;
+    }
+    if (field == 1 && v != 2) return Dictionary{};  // not a dictionary page
+    if (field == 2) d.bytes = v;
+  }
+  return std::nullopt;
+}
+
+// What Arrow holds of a chunk's dictionary besides the page itself: a copy, and
+// a pointer per string.
+size_t decoded_dictionary(const parquet::ColumnChunkMetaData& chunk, const parquet::ColumnDescriptor& column, std::ifstream& file) {
+  const auto& encodings = chunk.encodings();
+  if (std::none_of(encodings.begin(), encodings.end(), [](auto e) {
+        return e == parquet::Encoding::PLAIN_DICTIONARY || e == parquet::Encoding::RLE_DICTIONARY;
+      })) {
+    return 0;
+  }
+  int64_t start = chunk.data_page_offset();
+  if (chunk.has_dictionary_page() && chunk.dictionary_page_offset() > 0) start = std::min(start, chunk.dictionary_page_offset());
+  std::array<char, 64> header;
+  file.clear();
+  file.seekg(start);
+  file.read(header.data(), header.size());
+  const auto* bytes = reinterpret_cast<const uint8_t*>(header.data());
+  const auto whole = static_cast<uint64_t>(std::max<int64_t>(chunk.total_uncompressed_size(), 0));
+  // If the header is unreadable: all dictionary, and nothing but empty strings.
+  Dictionary d = parse_dictionary_header(bytes, bytes + file.gcount()).value_or(Dictionary{whole, whole / 4});
+  d.bytes = std::min(d.bytes, whole);
+  d.values = std::min(d.values, static_cast<uint64_t>(std::max<int64_t>(chunk.num_values(), 0)));
+  switch (column.physical_type()) {
+    case parquet::Type::BYTE_ARRAY: return d.bytes + d.values * sizeof(parquet::ByteArray);
+    case parquet::Type::FIXED_LEN_BYTE_ARRAY: return d.bytes + d.values * sizeof(parquet::FLBA);
+    default: return d.bytes;
+  }
+}
+
 }  // namespace
 
 ParquetTable::ParquetTable(std::string path) : path_(std::move(path)) {
@@ -92,15 +166,17 @@ int64_t ParquetTable::row_group_rows(int rg) const { return metadata_->RowGroup(
 
 size_t ParquetTable::decode_memory(const std::vector<int>& columns) const {
   size_t most = 0;
+  std::ifstream file(path_, std::ios::binary);
   for (int g = 0; g < num_row_groups(); ++g) {
     const auto group = metadata_->RowGroup(g);
     size_t total = 0;
     for (int c : columns) {
       const auto chunk = group->ColumnChunk(c);
       // Worst case: the chunk is a single page, held compressed and
-      // decompressed at once, plus decoder state and the read buffer.
+      // decompressed at once, plus dictionary, decoder state and read buffer.
       total += static_cast<size_t>(std::max<int64_t>(chunk->total_compressed_size(), 0) +
-                                   std::max<int64_t>(chunk->total_uncompressed_size(), 0)) + 36 * 1024;
+                                   std::max<int64_t>(chunk->total_uncompressed_size(), 0)) +
+               decoded_dictionary(*chunk, *metadata_->schema()->Column(c), file) + 36 * 1024;
     }
     most = std::max(most, total);
   }

@@ -37,10 +37,14 @@ struct JoinTable {
   uint64_t mask = 0;
 };
 
-struct JoinState {
+struct JoinState final : IdleState {
   explicit JoinState(JoinSpec s);
   size_t keys() const { return spec.probe_keys.size(); }
   char* next_of(const char* r) const { return row::load<char*>(r + build_rows.extra_offset()); }
+
+  void spill_partition(size_t p);
+  size_t bytes() const override { return client->used(); }
+  void shrink() override;
 
   JoinSpec spec;
   RowLayout build_rows;             // keys, then the other output columns, then the chain pointer
@@ -48,6 +52,8 @@ struct JoinState {
   RowLayout probe_rows;             // all probe columns, for the partitions on disk
   std::vector<int> output_column;   // per spec.output: probe position or column of build_rows
 
+  // Set by JoinBuild:
+  QueryContext* context = nullptr;
   std::unique_ptr<MemoryClient> client;  // owns the build side between pipelines
   std::array<std::vector<RowStore>, kPartitions> partitions;
   std::array<JoinTable, kPartitions> tables;
@@ -59,13 +65,17 @@ struct JoinState {
 class JoinBuild final : public Operator {
  public:
   JoinBuild(QueryContext& context, std::shared_ptr<JoinState> state)
-      : Operator(context, "Join build"), context_(context), state_(std::move(state)) {}
+      : Operator(context, "Join build"), context_(context), state_(std::move(state)) {
+    state_->context = &context;
+    state_->client = std::make_unique<MemoryClient>(context.memory, &stats);
+  }
   std::unique_ptr<LocalState> make_local(MemoryClient& client) override;
   void push(Batch& batch, LocalState& local, Next& next) override;
   void flush(LocalState& local) override;
   size_t dynamic_minimum() const override { return 4 * context_.chunk_size; }
   size_t prepare_drain() override { return kPartitions; }
   void drain(size_t task, LocalState& local, Next& next) override;
+  void finish() override { context_.set_idle(*state_, true); }
 
  private:
   QueryContext& context_;
@@ -79,6 +89,7 @@ class JoinProbe final : public Operator {
       : Operator(context, "Join probe"), context_(context), state_(std::move(state)) {}
   std::unique_ptr<LocalState> make_local(MemoryClient& client) override;
   size_t dynamic_minimum() const override;
+  void start() override { context_.set_idle(*state_, false); }
   void push(Batch& batch, LocalState& local, Next& next) override;
   void flush(LocalState& local) override;
   size_t prepare_drain() override;

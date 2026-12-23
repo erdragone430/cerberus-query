@@ -94,8 +94,20 @@ TEST_CASE("scan: projection") {
 }
 
 TEST_CASE("scan: memory estimate is an upper bound") {
-  for (const char* name : {"lineitem", "orders", "customer", "nation"}) {
-    const ParquetTable t(tpch(name));
+  // Chunks that are mostly dictionary, of values that compress well: the decoder
+  // then holds far more than the file.
+  TempDir dir;
+  ref::DuckDb db;
+  std::vector<std::string> names;
+  for (const char* options : {"COMPRESSION zstd", "COMPRESSION snappy, PARQUET_VERSION v2", "COMPRESSION uncompressed"}) {
+    names.push_back(dir.file("dictionary" + std::to_string(names.size()) + ".parquet"));
+    db.run("COPY (SELECT i % 20000 AS a, 'x' || (i % 20000) AS b, (i % 20000)::DECIMAL(30,2) AS c, (i % 20000)::DOUBLE AS d, "
+           "repeat('y', 1 + i % 900) AS e FROM range(60000) r(i)) TO '" + names.back() +
+           "' (FORMAT parquet, DICTIONARY_SIZE_LIMIT 50000, " + options + ")");
+  }
+  for (const char* name : {"lineitem", "orders", "customer", "nation"}) names.push_back(tpch(name));
+  for (const auto& name : names) {
+    const ParquetTable t(name);
     std::vector<int> all;
     for (size_t c = 0; c < t.columns().size(); ++c) all.push_back(static_cast<int>(c));
     std::vector<std::vector<int>> sets{all};

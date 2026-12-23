@@ -26,12 +26,22 @@ struct FaultInjection {
   uint64_t spill_fail_after = UINT64_MAX;  // spill writes fail beyond this many bytes
   bool disk_full = false;                  // ... with ENOSPC instead of EIO
   uint64_t refuse_reservation = 0;         // the nth memory reservation is refused, 0: none
+  uint32_t fail_thread = 0;  // the nth additional thread of a pipeline cannot be started
+};
+
+// Where a running query stands.
+struct Progress {
+  double seconds = 0;
+  uint64_t tracked_memory = 0;
+  uint64_t spilled_bytes = 0;
 };
 
 struct QueryConfig {
-  uint32_t batch_size = 2048;  // at most; small memory limits reduce it
+  uint32_t threads = 0;        // at most; 0: one per hardware thread
+  uint32_t batch_size = 2048;  // at most; small memory limits reduce both
   uint64_t memory_limit = 0;   // bytes, 0: unlimited
   std::string spill_directory;  // empty: the system's temporary directory
+  std::function<void(const Progress&)> on_progress;  // called every 2 ms from a thread of its own
   FaultInjection faults;
   OptimizerRules rules;
 };
@@ -47,6 +57,7 @@ struct QueryResult {
   double seconds = 0;                    // planning and execution
   uint64_t peak_memory = 0;              // tracked bytes
   uint64_t spilled_bytes = 0;            // written to temporary files
+  uint32_t threads = 0;                  // used
   uint64_t minimum_memory = 0;           // the smallest limit this query accepts
 };
 

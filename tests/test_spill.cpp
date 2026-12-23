@@ -19,10 +19,12 @@ struct Limited {
 Limited sweep(Pair& p, const std::string& sql, const std::vector<const char*>& limits, const std::vector<ref::OrderKey>& order = {}) {
   Limited out;
   const auto expected = p.db.query(sql);
-  for (const uint32_t batch : {7u, 2048u}) {
+  for (const auto& [batch, threads] : {std::pair{7u, 1u}, {2048u, 1u}, {2048u, 6u}}) {
+    p.config.threads = threads;
     for (const std::string limit : limits) {
       CAPTURE(limit);
       CAPTURE(batch);
+      CAPTURE(threads);
       p.config.batch_size = batch;
       p.config.memory_limit = parse_bytes(limit);
       try {
@@ -111,6 +113,15 @@ TEST_CASE("spill: sort, number first") { sort("SELECT * FROM t ORDER BY k, v", {
 TEST_CASE("spill: sort, string first") { sort("SELECT * FROM t ORDER BY s DESC, v", {{1, true}, {2}}); }
 TEST_CASE("spill: sort, top-N larger than memory") {
   sort("SELECT * FROM t ORDER BY k DESC NULLS LAST, v LIMIT 30000 OFFSET 20000", {{0, true}, {2}});
+}
+
+TEST_CASE("spill: long strings at the stated minimum") {
+  // Each row of a batch starts a group and then needs more room for its string.
+  Pair p;
+  p.table("t", "SELECT i % 700 AS k, repeat(chr(97 + (i % 26)::INTEGER), 1000) || i AS s FROM range(3000) r(i)", ", ROW_GROUP_SIZE 2048");
+  const std::string sql = "SELECT k, s, max(s) FROM t GROUP BY k, s";
+  p.config.memory_limit = p.engine.query(sql, p.config).minimum_memory;
+  CHECK(ref::compare(p.engine.query(sql, p.config).rows, p.db.query(sql)) == "");
 }
 
 TEST_CASE("spill: limit too small") {
@@ -207,3 +218,44 @@ static void refuse(uint64_t first, uint64_t last) {
 TEST_CASE("spill: reservations refused, 1 to 199") { refuse(1, 200); }
 TEST_CASE("spill: reservations refused, 200 to 399") { refuse(200, 400); }
 TEST_CASE("spill: reservations refused, sample above") { refuse(400, 100'000); }
+
+// An error in one thread must stop the others and reach the caller, whatever
+// they are doing at the time. Many rounds, since the interleaving varies.
+TEST_CASE("threads: errors") {
+  Pair p;
+  p.table("t", "SELECT i % 5000 AS k, CASE WHEN i = 77777 THEN 9223372036854775807 ELSE i END AS v, 'text ' || i AS s FROM range(100000) r(i)",
+          ", ROW_GROUP_SIZE 4096");
+  p.config.threads = 6;
+  SUBCASE("overflow in one row") {
+    for (int round = 0; round < 30; ++round) CHECK(p.error("SELECT k, sum(v + 1), min(s) FROM t GROUP BY k") == ErrorKind::Execution);
+  }
+  SUBCASE("a thread that cannot be started") {
+    for (uint32_t n = 1; n < 6; ++n) {
+      p.config.faults.fail_thread = n;
+      CHECK(p.error("SELECT k, count(*) FROM t GROUP BY k") == ErrorKind::Execution);
+    }
+  }
+  SUBCASE("while spilling") {
+    const std::string sql = "SELECT a.k, count(*), min(b.s), max(a.s) FROM t a JOIN t b ON a.s = b.s GROUP BY a.k ORDER BY 1, 3";
+    const auto expected = p.db.query(sql);
+    p.config.memory_limit = 6 << 20;
+    const auto whole = p.engine.query(sql, p.config);
+    CHECK(ref::compare(whole.rows, expected, {{0}, {2}}) == "");
+    REQUIRE(whole.threads > 1);
+    REQUIRE(whole.spilled_bytes > 1'000'000);
+    for (int round = 0; round < 20; ++round) {
+      CAPTURE(round);
+      p.config.faults = {};
+      p.config.faults.spill_fail_after = static_cast<uint64_t>(round) * 50'000;
+      CHECK(p.error(sql) == ErrorKind::Io);
+      p.config.faults = {};
+      p.config.faults.refuse_reservation = static_cast<uint64_t>(1 + round * 61);
+      try {
+        const auto r = p.engine.query(sql, p.config);
+        CHECK(ref::compare(r.rows, expected, {{0}, {2}}) == "");
+      } catch (const Error& e) {
+        CHECK_MESSAGE(e.kind == ErrorKind::OutOfMemory, std::string(e.what()));
+      }
+    }
+  }
+}

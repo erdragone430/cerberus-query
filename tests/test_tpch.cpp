@@ -90,6 +90,17 @@ TEST_CASE("tpch: SQL") {
   }
 }
 
+// The join with customer is built first and probed last. If it kept its memory
+// meanwhile, the aggregation would spill 60 MB in tiny pieces, and take minutes.
+TEST_CASE("large: an idle join makes room") {
+  Pair p;
+  for (const char* t : {"customer", "orders", "lineitem"}) p.attach(t, std::string(CQ_SOURCE_DIR) + "/data/tpch-sf0.3/" + t + ".parquet");
+  p.config.memory_limit = 8 << 20;
+  const auto r = p.engine.query(query_text(18), p.config);
+  CHECK(ref::compare(r.rows, p.db.query(query_text(18)), {{4, true}, {3}}) == "");
+  CHECK(r.spilled_bytes < 30'000'000);
+}
+
 TEST_CASE("large: Q18 in a tenth of its input") {
   const std::string dir = std::string(CQ_SOURCE_DIR) + "/data/tpch-sf0.3/";
   Pair p;

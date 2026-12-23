@@ -13,7 +13,8 @@ struct ScanLocal final : LocalState {
 
 ScanOperator::ScanOperator(QueryContext& context, std::shared_ptr<const ParquetTable> table, std::vector<int> columns,
                            const std::vector<ExprPtr>& skip)
-    : Operator(context, "Scan"), context_(context), table_(std::move(table)), columns_(std::move(columns)) {
+    : Operator(context, "Scan"), context_(context), table_(std::move(table)), columns_(std::move(columns)),
+      decode_memory_(table_->decode_memory(columns_)) {
   for (int g = 0; g < table_->num_row_groups(); ++g) {
     if (std::all_of(skip.begin(), skip.end(), [&](const auto& p) { return table_->may_match(g, *p); })) row_groups_.push_back(g);
   }
