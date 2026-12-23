@@ -16,5 +16,8 @@ export TSAN_OPTIONS=halt_on_error=1:suppressions=$PWD/tests/tsan.supp
 
 cmake --preset "$preset" >/dev/null
 cmake --build --preset "$preset" -j"$jobs"
-# setarch -R: GCC 13's TSan runtime cannot start under high-entropy ASLR.
-setarch -R ctest --test-dir "build/$preset" --output-on-failure -j"$jobs"
+# setarch -R: GCC 13's TSan runtime cannot start under high-entropy ASLR. Only
+# there, because containers do not allow it by default.
+run=()
+[[ $preset == tsan ]] && run=(setarch -R)
+"${run[@]}" ctest --test-dir "build/$preset" --output-on-failure -j"$jobs"
