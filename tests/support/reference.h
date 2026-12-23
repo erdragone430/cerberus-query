@@ -19,6 +19,8 @@ class DuckDb {
 
   Rows query(const std::string& sql);  // throws std::runtime_error
   void run(const std::string& sql) { query(sql); }
+  // Fast bulk insert into an existing table with matching column types.
+  void append(const std::string& table, const Rows& rows);
 
  private:
   struct Handles;

@@ -108,6 +108,41 @@ Rows DuckDb::query(const std::string& sql) {
   return rows;
 }
 
+void DuckDb::append(const std::string& table, const Rows& rows) {
+  duckdb_appender a;
+  const auto check = [&](duckdb_state state) {
+    if (state == DuckDBSuccess) return;
+    const char* message = duckdb_appender_error(a);
+    const std::string error = message ? message : "append failed";
+    duckdb_appender_destroy(&a);
+    throw std::runtime_error(error);
+  };
+  check(duckdb_appender_create(handles_->connection, nullptr, table.c_str(), &a));
+  for (const auto& row : rows) {
+    for (const Value& v : row) {
+      if (v.null) {
+        check(duckdb_append_null(a));
+        continue;
+      }
+      switch (v.type.id) {
+        case TypeId::Bool: check(duckdb_append_bool(a, v.i != 0)); break;
+        case TypeId::Int32: check(duckdb_append_int32(a, static_cast<int32_t>(v.i))); break;
+        case TypeId::Int64: check(duckdb_append_int64(a, static_cast<int64_t>(v.i))); break;
+        case TypeId::Date: check(duckdb_append_date(a, {static_cast<int32_t>(v.i)})); break;
+        case TypeId::Double: check(duckdb_append_double(a, v.d)); break;
+        case TypeId::Decimal:
+        case TypeId::Varchar: {  // decimals are cast from their exact text
+          const std::string text = v.to_string();
+          check(duckdb_append_varchar_length(a, text.data(), text.size()));
+        }
+      }
+    }
+    check(duckdb_appender_end_row(a));
+  }
+  check(duckdb_appender_close(a));
+  duckdb_appender_destroy(&a);
+}
+
 namespace {
 
 int scale_of(const Value& v) { return v.type.id == TypeId::Decimal ? v.type.scale : 0; }

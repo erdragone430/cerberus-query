@@ -44,6 +44,9 @@ target_link_libraries(reference PUBLIC cerberus duckdb)
 add_executable(tpch_gen tools/tpch_gen.cpp)
 target_link_libraries(tpch_gen reference)
 
+add_executable(fuzz fuzz/main.cpp fuzz/case.cpp fuzz/runner.cpp)
+target_link_libraries(fuzz reference)
+
 enable_testing()
 file(GLOB test_sources CONFIGURE_DEPENDS tests/*.cpp)
 add_executable(unit_tests ${test_sources})
@@ -57,4 +60,9 @@ set_tests_properties(tpch_data PROPERTIES FIXTURES_SETUP tpch)
 foreach(area memory types vector expr scan agg sql tpch)
   add_test(NAME ${area} COMMAND unit_tests "-tc=${area}:*")
   set_tests_properties(${area} PROPERTIES FIXTURES_REQUIRED tpch)
+endforeach()
+
+# A short fuzz run on fixed seeds, in parallel slices.
+foreach(first 1 1001 2001 3001)
+  add_test(NAME fuzz_${first} COMMAND fuzz --seed ${first} --cases 75)
 endforeach()

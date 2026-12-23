@@ -20,3 +20,21 @@ jobs:
           key: deps-release-${{ hashFiles('scripts/build_deps.sh') }}
       - run: sudo apt-get update && sudo apt-get install -y g++-13=13.3.0-6ubuntu2~24.04.2 cmake make curl
       - run: scripts/ci.sh ${{ matrix.preset }}
+
+  nightly-fuzz:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .deps
+          key: deps-release-${{ hashFiles('scripts/build_deps.sh') }}
+      - run: sudo apt-get update && sudo apt-get install -y g++-13=13.3.0-6ubuntu2~24.04.2 cmake make curl
+      - run: scripts/ci.sh release
+      - run: build/release/fuzz --seconds 7200 --save fuzz-failures
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: fuzz-failures
+          path: fuzz-failures
