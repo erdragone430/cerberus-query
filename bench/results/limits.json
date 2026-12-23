@@ -1,6 +1,6 @@
 {
  "environment": {
-  "commit": "1ac40fdc1acd230ae4d811673a808dd357c69165",
+  "commit": "1f99e3dd81a387d5784490e70196b2ccb8e9b531",
   "cpu": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
   "cores": 8,
   "hardware_threads": 16,
@@ -22,9 +22,9 @@
    "supplier": 792375
   },
   "repeat": 5,
-  "load_average_before": 22.7685546875,
-  "time": "2026-12-23T12:02:08Z",
-  "load_average_after": 18.7138671875
+  "load_average_before": 22.60595703125,
+  "time": "2026-12-23T13:23:18Z",
+  "load_average_after": 17.55810546875
  },
  "runs": [
   {
@@ -32,11 +32,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 0,
-   "process_peak": 135839744,
+   "process_peak": 132190208,
    "status": "ok",
-   "seconds": 0.645065,
+   "seconds": 0.701824,
    "threads_used": 8,
-   "tracked_peak": 101858176,
+   "tracked_peak": 105820480,
    "spilled": 0,
    "cold": false
   },
@@ -45,11 +45,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 0,
-   "process_peak": 136118272,
+   "process_peak": 132997120,
    "status": "ok",
-   "seconds": 0.601452,
+   "seconds": 0.651962,
    "threads_used": 8,
-   "tracked_peak": 102715072,
+   "tracked_peak": 102903488,
    "spilled": 0,
    "cold": false
   },
@@ -58,11 +58,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 0,
-   "process_peak": 132665344,
+   "process_peak": 135061504,
    "status": "ok",
-   "seconds": 0.659682,
+   "seconds": 0.635108,
    "threads_used": 8,
-   "tracked_peak": 103386368,
+   "tracked_peak": 103496576,
    "spilled": 0,
    "cold": false
   },
@@ -71,11 +71,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 0,
-   "process_peak": 141123584,
+   "process_peak": 133365760,
    "status": "ok",
-   "seconds": 0.758751,
+   "seconds": 0.701499,
    "threads_used": 8,
-   "tracked_peak": 109656960,
+   "tracked_peak": 107262272,
    "spilled": 0,
    "cold": false
   },
@@ -84,11 +84,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 0,
-   "process_peak": 135454720,
+   "process_peak": 136499200,
    "status": "ok",
-   "seconds": 0.720764,
+   "seconds": 0.683507,
    "threads_used": 8,
-   "tracked_peak": 109514624,
+   "tracked_peak": 104107264,
    "spilled": 0,
    "cold": false
   },
@@ -97,9 +97,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 0,
-   "process_peak": 237592576,
+   "process_peak": 244633600,
    "status": "ok",
-   "seconds": 0.46382032400106254,
+   "seconds": 0.4368822699980228,
    "cold": false
   },
   {
@@ -107,9 +107,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 0,
-   "process_peak": 232148992,
+   "process_peak": 249020416,
    "status": "ok",
-   "seconds": 0.5089878420003515,
+   "seconds": 0.462750385999243,
    "cold": false
   },
   {
@@ -117,9 +117,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 0,
-   "process_peak": 246796288,
+   "process_peak": 246304768,
    "status": "ok",
-   "seconds": 0.47965230400041037,
+   "seconds": 0.452977449996979,
    "cold": false
   },
   {
@@ -127,9 +127,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 0,
-   "process_peak": 239915008,
+   "process_peak": 236376064,
    "status": "ok",
-   "seconds": 0.46156231699933414,
+   "seconds": 0.468194417997438,
    "cold": false
   },
   {
@@ -137,9 +137,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 0,
-   "process_peak": 237289472,
+   "process_peak": 245059584,
    "status": "ok",
-   "seconds": 0.5557929420010623,
+   "seconds": 0.48491280199959874,
    "cold": false
   },
   {
@@ -147,9 +147,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 0,
-   "process_peak": 230014976,
+   "process_peak": 222085120,
    "status": "ok",
-   "seconds": 1.1813944130008167,
+   "seconds": 1.1665984399987792,
    "cold": false
   },
   {
@@ -157,9 +157,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 0,
-   "process_peak": 216473600,
+   "process_peak": 216510464,
    "status": "ok",
-   "seconds": 1.1110578250008984,
+   "seconds": 0.8485237019995111,
    "cold": false
   },
   {
@@ -167,9 +167,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 0,
-   "process_peak": 215625728,
+   "process_peak": 224501760,
    "status": "ok",
-   "seconds": 1.13284417199975,
+   "seconds": 0.8553694279980846,
    "cold": false
   },
   {
@@ -177,9 +177,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 0,
-   "process_peak": 213135360,
+   "process_peak": 222502912,
    "status": "ok",
-   "seconds": 1.1186957830013853,
+   "seconds": 1.111527750003006,
    "cold": false
   },
   {
@@ -187,9 +187,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 0,
-   "process_peak": 203231232,
+   "process_peak": 217526272,
    "status": "ok",
-   "seconds": 1.2058892719996948,
+   "seconds": 1.0842205369990552,
    "cold": false
   },
   {
@@ -197,11 +197,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 1073741824,
-   "process_peak": 139063296,
+   "process_peak": 136876032,
    "status": "ok",
-   "seconds": 0.94136,
+   "seconds": 0.633195,
    "threads_used": 8,
-   "tracked_peak": 109721216,
+   "tracked_peak": 105748416,
    "spilled": 0,
    "cold": false
   },
@@ -210,11 +210,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 1073741824,
-   "process_peak": 138383360,
+   "process_peak": 140279808,
    "status": "ok",
-   "seconds": 0.92598,
+   "seconds": 0.766474,
    "threads_used": 8,
-   "tracked_peak": 108280704,
+   "tracked_peak": 103747456,
    "spilled": 0,
    "cold": false
   },
@@ -223,11 +223,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 1073741824,
-   "process_peak": 133742592,
+   "process_peak": 134451200,
    "status": "ok",
-   "seconds": 0.786433,
+   "seconds": 0.682671,
    "threads_used": 8,
-   "tracked_peak": 107027200,
+   "tracked_peak": 102767360,
    "spilled": 0,
    "cold": false
   },
@@ -236,11 +236,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 1073741824,
-   "process_peak": 135467008,
+   "process_peak": 135458816,
    "status": "ok",
-   "seconds": 0.825707,
+   "seconds": 0.634258,
    "threads_used": 8,
-   "tracked_peak": 105093568,
+   "tracked_peak": 105886016,
    "spilled": 0,
    "cold": false
   },
@@ -249,11 +249,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 1073741824,
-   "process_peak": 134774784,
+   "process_peak": 140398592,
    "status": "ok",
-   "seconds": 0.672405,
+   "seconds": 0.624966,
    "threads_used": 8,
-   "tracked_peak": 105134976,
+   "tracked_peak": 107297664,
    "spilled": 0,
    "cold": false
   },
@@ -262,9 +262,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 1073741824,
-   "process_peak": 219848704,
+   "process_peak": 225849344,
    "status": "ok",
-   "seconds": 0.5220539220008504,
+   "seconds": 0.38753330200052005,
    "cold": false
   },
   {
@@ -272,9 +272,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 1073741824,
-   "process_peak": 228704256,
+   "process_peak": 226095104,
    "status": "ok",
-   "seconds": 0.4768224220006232,
+   "seconds": 0.48052513299990096,
    "cold": false
   },
   {
@@ -282,9 +282,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 1073741824,
-   "process_peak": 224886784,
+   "process_peak": 233717760,
    "status": "ok",
-   "seconds": 0.571274945001278,
+   "seconds": 0.4930581259977771,
    "cold": false
   },
   {
@@ -292,9 +292,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 1073741824,
-   "process_peak": 227373056,
+   "process_peak": 228319232,
    "status": "ok",
-   "seconds": 0.6378733059991646,
+   "seconds": 0.44808551800088026,
    "cold": false
   },
   {
@@ -302,9 +302,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 1073741824,
-   "process_peak": 226947072,
+   "process_peak": 231124992,
    "status": "ok",
-   "seconds": 0.6534975640006451,
+   "seconds": 0.4414066500030458,
    "cold": false
   },
   {
@@ -312,9 +312,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 1073741824,
-   "process_peak": 215621632,
+   "process_peak": 214941696,
    "status": "ok",
-   "seconds": 1.3057312870005262,
+   "seconds": 1.0805094999996072,
    "cold": false
   },
   {
@@ -322,9 +322,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 1073741824,
-   "process_peak": 194265088,
+   "process_peak": 202661888,
    "status": "ok",
-   "seconds": 1.2936568179993628,
+   "seconds": 1.0638842760017724,
    "cold": false
   },
   {
@@ -332,9 +332,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 1073741824,
-   "process_peak": 214384640,
+   "process_peak": 227205120,
    "status": "ok",
-   "seconds": 1.6679381590001867,
+   "seconds": 1.1217251999987639,
    "cold": false
   },
   {
@@ -342,9 +342,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 1073741824,
-   "process_peak": 209858560,
+   "process_peak": 222494720,
    "status": "ok",
-   "seconds": 1.2965611159997934,
+   "seconds": 1.1130769009978394,
    "cold": false
   },
   {
@@ -352,9 +352,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 1073741824,
-   "process_peak": 221675520,
+   "process_peak": 233635840,
    "status": "ok",
-   "seconds": 1.2626995850005187,
+   "seconds": 1.1090191879993654,
    "cold": false
   },
   {
@@ -362,11 +362,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 536870912,
-   "process_peak": 134569984,
+   "process_peak": 133746688,
    "status": "ok",
-   "seconds": 0.871191,
+   "seconds": 0.647212,
    "threads_used": 8,
-   "tracked_peak": 105006848,
+   "tracked_peak": 106445696,
    "spilled": 0,
    "cold": false
   },
@@ -375,11 +375,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 536870912,
-   "process_peak": 133054464,
+   "process_peak": 140890112,
    "status": "ok",
-   "seconds": 0.782311,
+   "seconds": 0.682925,
    "threads_used": 8,
-   "tracked_peak": 111024896,
+   "tracked_peak": 108698048,
    "spilled": 0,
    "cold": false
   },
@@ -388,11 +388,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 536870912,
-   "process_peak": 132931584,
+   "process_peak": 137338880,
    "status": "ok",
-   "seconds": 0.838458,
+   "seconds": 0.647999,
    "threads_used": 8,
-   "tracked_peak": 106311360,
+   "tracked_peak": 103990208,
    "spilled": 0,
    "cold": false
   },
@@ -401,11 +401,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 536870912,
-   "process_peak": 137707520,
+   "process_peak": 137826304,
    "status": "ok",
-   "seconds": 0.941392,
+   "seconds": 0.712746,
    "threads_used": 8,
-   "tracked_peak": 106017088,
+   "tracked_peak": 108870528,
    "spilled": 0,
    "cold": false
   },
@@ -414,11 +414,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 536870912,
-   "process_peak": 132022272,
+   "process_peak": 137265152,
    "status": "ok",
-   "seconds": 0.743147,
+   "seconds": 0.744219,
    "threads_used": 8,
-   "tracked_peak": 103824256,
+   "tracked_peak": 105024768,
    "spilled": 0,
    "cold": false
   },
@@ -427,9 +427,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 536870912,
-   "process_peak": 220442624,
+   "process_peak": 242221056,
    "status": "ok",
-   "seconds": 0.6051896360004321,
+   "seconds": 0.4575792450013978,
    "cold": false
   },
   {
@@ -437,9 +437,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 536870912,
-   "process_peak": 221364224,
+   "process_peak": 231325696,
    "status": "ok",
-   "seconds": 0.6716777170004207,
+   "seconds": 0.4716361560022051,
    "cold": false
   },
   {
@@ -447,9 +447,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 536870912,
-   "process_peak": 222728192,
+   "process_peak": 235089920,
    "status": "ok",
-   "seconds": 0.6565174460010894,
+   "seconds": 0.4221899210024276,
    "cold": false
   },
   {
@@ -457,9 +457,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 536870912,
-   "process_peak": 240689152,
+   "process_peak": 228360192,
    "status": "ok",
-   "seconds": 0.7116064519996144,
+   "seconds": 0.46013256200239994,
    "cold": false
   },
   {
@@ -467,9 +467,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 536870912,
-   "process_peak": 228913152,
+   "process_peak": 247341056,
    "status": "ok",
-   "seconds": 0.5947747400005028,
+   "seconds": 0.5219368619982561,
    "cold": false
   },
   {
@@ -477,9 +477,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 536870912,
-   "process_peak": 195710976,
+   "process_peak": 222261248,
    "status": "ok",
-   "seconds": 1.25501826800064,
+   "seconds": 1.107255195001926,
    "cold": false
   },
   {
@@ -487,9 +487,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 536870912,
-   "process_peak": 221278208,
+   "process_peak": 231809024,
    "status": "ok",
-   "seconds": 1.3246426050009177,
+   "seconds": 1.1511865079992276,
    "cold": false
   },
   {
@@ -497,9 +497,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 536870912,
-   "process_peak": 195727360,
+   "process_peak": 222195712,
    "status": "ok",
-   "seconds": 1.2982864340010565,
+   "seconds": 1.076951465998718,
    "cold": false
   },
   {
@@ -507,9 +507,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 536870912,
-   "process_peak": 220405760,
+   "process_peak": 226459648,
    "status": "ok",
-   "seconds": 1.1339596090001578,
+   "seconds": 1.0662236860007397,
    "cold": false
   },
   {
@@ -517,9 +517,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 536870912,
-   "process_peak": 220192768,
+   "process_peak": 225394688,
    "status": "ok",
-   "seconds": 1.1135675690002245,
+   "seconds": 1.0699003159970744,
    "cold": false
   },
   {
@@ -527,11 +527,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 268435456,
-   "process_peak": 138760192,
+   "process_peak": 135319552,
    "status": "ok",
-   "seconds": 0.723806,
+   "seconds": 0.750201,
    "threads_used": 8,
-   "tracked_peak": 107920576,
+   "tracked_peak": 108441920,
    "spilled": 0,
    "cold": false
   },
@@ -540,11 +540,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 268435456,
-   "process_peak": 133947392,
+   "process_peak": 135888896,
    "status": "ok",
-   "seconds": 0.709705,
+   "seconds": 0.701074,
    "threads_used": 8,
-   "tracked_peak": 103258560,
+   "tracked_peak": 103362240,
    "spilled": 0,
    "cold": false
   },
@@ -553,11 +553,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 268435456,
-   "process_peak": 136712192,
+   "process_peak": 136835072,
    "status": "ok",
-   "seconds": 0.664152,
+   "seconds": 0.718701,
    "threads_used": 8,
-   "tracked_peak": 109591424,
+   "tracked_peak": 108411776,
    "spilled": 0,
    "cold": false
   },
@@ -566,11 +566,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 268435456,
-   "process_peak": 135294976,
+   "process_peak": 140193792,
    "status": "ok",
-   "seconds": 0.685415,
+   "seconds": 0.710468,
    "threads_used": 8,
-   "tracked_peak": 102963008,
+   "tracked_peak": 105028672,
    "spilled": 0,
    "cold": false
   },
@@ -579,11 +579,11 @@
    "query": "q18",
    "threads": 8,
    "limit": 268435456,
-   "process_peak": 137781248,
+   "process_peak": 136232960,
    "status": "ok",
-   "seconds": 0.638287,
+   "seconds": 0.709822,
    "threads_used": 8,
-   "tracked_peak": 101104832,
+   "tracked_peak": 104115712,
    "spilled": 0,
    "cold": false
   },
@@ -592,9 +592,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 268435456,
-   "process_peak": 223531008,
+   "process_peak": 231059456,
    "status": "ok",
-   "seconds": 0.5583417140005622,
+   "seconds": 0.4964803410002787,
    "cold": false
   },
   {
@@ -602,9 +602,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 268435456,
-   "process_peak": 219713536,
+   "process_peak": 228028416,
    "status": "ok",
-   "seconds": 0.569914906998747,
+   "seconds": 0.4645060930015461,
    "cold": false
   },
   {
@@ -612,9 +612,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 268435456,
-   "process_peak": 218849280,
+   "process_peak": 227831808,
    "status": "ok",
-   "seconds": 0.6356210359990655,
+   "seconds": 0.5027920650027227,
    "cold": false
   },
   {
@@ -622,9 +622,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 268435456,
-   "process_peak": 224231424,
+   "process_peak": 227495936,
    "status": "ok",
-   "seconds": 0.7434687860004487,
+   "seconds": 0.5425694519981334,
    "cold": false
   },
   {
@@ -632,9 +632,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 268435456,
-   "process_peak": 225583104,
+   "process_peak": 227168256,
    "status": "ok",
-   "seconds": 0.8552683760008222,
+   "seconds": 0.4527033289996325,
    "cold": false
   },
   {
@@ -642,9 +642,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 268435456,
-   "process_peak": 212533248,
+   "process_peak": 233746432,
    "status": "ok",
-   "seconds": 1.139674740999908,
+   "seconds": 1.0813984140004322,
    "cold": false
   },
   {
@@ -652,9 +652,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 268435456,
-   "process_peak": 227475456,
+   "process_peak": 207007744,
    "status": "ok",
-   "seconds": 1.5013091420005367,
+   "seconds": 1.3074804009993386,
    "cold": false
   },
   {
@@ -662,9 +662,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 268435456,
-   "process_peak": 196407296,
+   "process_peak": 230596608,
    "status": "ok",
-   "seconds": 1.3911138540006505,
+   "seconds": 1.1354591229974176,
    "cold": false
   },
   {
@@ -672,9 +672,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 268435456,
-   "process_peak": 215216128,
+   "process_peak": 227344384,
    "status": "ok",
-   "seconds": 1.29490780299966,
+   "seconds": 0.9593422540019674,
    "cold": false
   },
   {
@@ -682,9 +682,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 268435456,
-   "process_peak": 197894144,
+   "process_peak": 206938112,
    "status": "ok",
-   "seconds": 1.351542693000738,
+   "seconds": 1.309630998002831,
    "cold": false
   },
   {
@@ -692,12 +692,12 @@
    "query": "q18",
    "threads": 8,
    "limit": 134217728,
-   "process_peak": 127000576,
+   "process_peak": 126697472,
    "status": "ok",
-   "seconds": 0.611838,
+   "seconds": 0.764443,
    "threads_used": 8,
-   "tracked_peak": 90643840,
-   "spilled": 10704040,
+   "tracked_peak": 90621760,
+   "spilled": 14167800,
    "cold": false
   },
   {
@@ -705,12 +705,12 @@
    "query": "q18",
    "threads": 8,
    "limit": 134217728,
-   "process_peak": 132177920,
+   "process_peak": 125534208,
    "status": "ok",
-   "seconds": 0.779731,
+   "seconds": 0.743767,
    "threads_used": 8,
-   "tracked_peak": 90752576,
-   "spilled": 12438088,
+   "tracked_peak": 90644224,
+   "spilled": 9522208,
    "cold": false
   },
   {
@@ -718,12 +718,12 @@
    "query": "q18",
    "threads": 8,
    "limit": 134217728,
-   "process_peak": 129843200,
+   "process_peak": 129122304,
    "status": "ok",
-   "seconds": 0.746766,
+   "seconds": 0.647181,
    "threads_used": 8,
-   "tracked_peak": 90569600,
-   "spilled": 13578032,
+   "tracked_peak": 90637056,
+   "spilled": 11158424,
    "cold": false
   },
   {
@@ -731,12 +731,12 @@
    "query": "q18",
    "threads": 8,
    "limit": 134217728,
-   "process_peak": 126251008,
+   "process_peak": 125190144,
    "status": "ok",
-   "seconds": 0.77921,
+   "seconds": 0.64977,
    "threads_used": 8,
-   "tracked_peak": 90806976,
-   "spilled": 13983088,
+   "tracked_peak": 90884288,
+   "spilled": 12583512,
    "cold": false
   },
   {
@@ -744,12 +744,12 @@
    "query": "q18",
    "threads": 8,
    "limit": 134217728,
-   "process_peak": 127909888,
+   "process_peak": 126644224,
    "status": "ok",
-   "seconds": 0.750542,
+   "seconds": 0.611928,
    "threads_used": 8,
-   "tracked_peak": 90545664,
-   "spilled": 12561016,
+   "tracked_peak": 90743424,
+   "spilled": 11563512,
    "cold": false
   },
   {
@@ -757,9 +757,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 134217728,
-   "process_peak": 176615424,
+   "process_peak": 185360384,
    "status": "ok",
-   "seconds": 0.9341295750000427,
+   "seconds": 0.6481250450015068,
    "cold": false
   },
   {
@@ -767,9 +767,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 134217728,
-   "process_peak": 182669312,
+   "process_peak": 185237504,
    "status": "ok",
-   "seconds": 0.7699880190011754,
+   "seconds": 0.6368065309980011,
    "cold": false
   },
   {
@@ -777,9 +777,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 134217728,
-   "process_peak": 178970624,
+   "process_peak": 185384960,
    "status": "ok",
-   "seconds": 0.833853595000619,
+   "seconds": 0.6258036719991651,
    "cold": false
   },
   {
@@ -787,9 +787,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 134217728,
-   "process_peak": 184664064,
+   "process_peak": 184262656,
    "status": "ok",
-   "seconds": 0.7775910220007063,
+   "seconds": 0.6300813979978557,
    "cold": false
   },
   {
@@ -797,9 +797,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 134217728,
-   "process_peak": 188071936,
+   "process_peak": 187543552,
    "status": "ok",
-   "seconds": 0.6397292010005913,
+   "seconds": 0.6514672410012281,
    "cold": false
   },
   {
@@ -807,9 +807,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 134217728,
-   "process_peak": 164638720,
+   "process_peak": 171220992,
    "status": "ok",
-   "seconds": 1.409471279999707,
+   "seconds": 1.2862638920014433,
    "cold": false
   },
   {
@@ -817,9 +817,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 134217728,
-   "process_peak": 165695488,
+   "process_peak": 185032704,
    "status": "ok",
-   "seconds": 1.5541709100016305,
+   "seconds": 1.3898033639998175,
    "cold": false
   },
   {
@@ -827,9 +827,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 134217728,
-   "process_peak": 164454400,
+   "process_peak": 171610112,
    "status": "ok",
-   "seconds": 1.3454096900004515,
+   "seconds": 1.2237305550006568,
    "cold": false
   },
   {
@@ -837,9 +837,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 134217728,
-   "process_peak": 163840000,
+   "process_peak": 170344448,
    "status": "ok",
-   "seconds": 1.365357855000184,
+   "seconds": 1.2489926160014875,
    "cold": false
   },
   {
@@ -847,9 +847,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 134217728,
-   "process_peak": 164667392,
+   "process_peak": 170774528,
    "status": "ok",
-   "seconds": 1.3041412999991735,
+   "seconds": 1.3459609900019132,
    "cold": false
   },
   {
@@ -857,12 +857,12 @@
    "query": "q18",
    "threads": 8,
    "limit": 67108864,
-   "process_peak": 83443712,
+   "process_peak": 76517376,
    "status": "ok",
-   "seconds": 0.900459,
+   "seconds": 0.881714,
    "threads_used": 4,
-   "tracked_peak": 48600000,
-   "spilled": 43823104,
+   "tracked_peak": 48446976,
+   "spilled": 43348872,
    "cold": false
   },
   {
@@ -870,12 +870,12 @@
    "query": "q18",
    "threads": 8,
    "limit": 67108864,
-   "process_peak": 79392768,
+   "process_peak": 80220160,
    "status": "ok",
-   "seconds": 0.901659,
+   "seconds": 0.916268,
    "threads_used": 4,
-   "tracked_peak": 48512704,
-   "spilled": 45790328,
+   "tracked_peak": 48501824,
+   "spilled": 43987928,
    "cold": false
   },
   {
@@ -883,12 +883,12 @@
    "query": "q18",
    "threads": 8,
    "limit": 67108864,
-   "process_peak": 77975552,
+   "process_peak": 76660736,
    "status": "ok",
-   "seconds": 0.910861,
+   "seconds": 0.812503,
    "threads_used": 4,
-   "tracked_peak": 48573248,
-   "spilled": 42256976,
+   "tracked_peak": 48477312,
+   "spilled": 46219592,
    "cold": false
   },
   {
@@ -896,12 +896,12 @@
    "query": "q18",
    "threads": 8,
    "limit": 67108864,
-   "process_peak": 81231872,
+   "process_peak": 78446592,
    "status": "ok",
-   "seconds": 0.839114,
+   "seconds": 0.864429,
    "threads_used": 4,
-   "tracked_peak": 48473344,
-   "spilled": 45858416,
+   "tracked_peak": 48436544,
+   "spilled": 48387896,
    "cold": false
   },
   {
@@ -909,12 +909,12 @@
    "query": "q18",
    "threads": 8,
    "limit": 67108864,
-   "process_peak": 76169216,
+   "process_peak": 78475264,
    "status": "ok",
-   "seconds": 0.829073,
+   "seconds": 0.827203,
    "threads_used": 4,
-   "tracked_peak": 48404352,
-   "spilled": 46323984,
+   "tracked_peak": 48475584,
+   "spilled": 44992408,
    "cold": false
   },
   {
@@ -922,9 +922,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 67108864,
-   "process_peak": 157003776,
+   "process_peak": 159498240,
    "status": "out of memory",
-   "message": "out of memory: Out of Memory Error: failed to allocate data of size 1.0 MiB (63.1 MiB/64.0 MiB used)",
+   "message": "out of memory: Out of Memory Error: failed to allocate data of size 1.0 MiB (63.8 MiB/64.0 MiB used)",
    "cold": false
   },
   {
@@ -932,9 +932,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 67108864,
-   "process_peak": 146296832,
+   "process_peak": 148578304,
    "status": "ok",
-   "seconds": 1.4132206800004496,
+   "seconds": 1.3843044920031389,
    "cold": false
   },
   {
@@ -942,9 +942,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 67108864,
-   "process_peak": 144232448,
+   "process_peak": 150085632,
    "status": "ok",
-   "seconds": 1.826945443999648,
+   "seconds": 1.45928065499902,
    "cold": false
   },
   {
@@ -952,9 +952,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 67108864,
-   "process_peak": 143482880,
+   "process_peak": 152555520,
    "status": "ok",
-   "seconds": 1.4818958670002758,
+   "seconds": 1.396982988997479,
    "cold": false
   },
   {
@@ -962,9 +962,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 67108864,
-   "process_peak": 142884864,
+   "process_peak": 148348928,
    "status": "ok",
-   "seconds": 1.3960462839986576,
+   "seconds": 1.516299495997373,
    "cold": false
   },
   {
@@ -972,9 +972,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 67108864,
-   "process_peak": 143388672,
+   "process_peak": 151658496,
    "status": "ok",
-   "seconds": 1.3870976320013142,
+   "seconds": 1.2202514839991636,
    "cold": false
   },
   {
@@ -982,64 +982,64 @@
    "query": "q18",
    "threads": 8,
    "limit": 33554432,
-   "process_peak": 48009216,
+   "process_peak": 46186496,
    "status": "ok",
-   "seconds": 1.16809,
-   "threads_used": 2,
-   "tracked_peak": 24641536,
-   "spilled": 60853048,
-   "cold": false
-  },
-  {
-   "engine": "cerberus",
-   "query": "q18",
-   "threads": 8,
-   "limit": 33554432,
-   "process_peak": 45424640,
-   "status": "ok",
-   "seconds": 1.07571,
-   "threads_used": 2,
-   "tracked_peak": 24682944,
-   "spilled": 63851968,
-   "cold": false
-  },
-  {
-   "engine": "cerberus",
-   "query": "q18",
-   "threads": 8,
-   "limit": 33554432,
-   "process_peak": 46665728,
-   "status": "ok",
-   "seconds": 1.12192,
-   "threads_used": 2,
-   "tracked_peak": 24635840,
-   "spilled": 61948592,
-   "cold": false
-  },
-  {
-   "engine": "cerberus",
-   "query": "q18",
-   "threads": 8,
-   "limit": 33554432,
-   "process_peak": 45920256,
-   "status": "ok",
-   "seconds": 1.12898,
-   "threads_used": 2,
-   "tracked_peak": 24732416,
-   "spilled": 61574736,
-   "cold": false
-  },
-  {
-   "engine": "cerberus",
-   "query": "q18",
-   "threads": 8,
-   "limit": 33554432,
-   "process_peak": 45809664,
-   "status": "ok",
-   "seconds": 1.0593,
+   "seconds": 1.15142,
    "threads_used": 2,
    "tracked_peak": 24642496,
-   "spilled": 60047840,
+   "spilled": 61096600,
+   "cold": false
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "threads": 8,
+   "limit": 33554432,
+   "process_peak": 46137344,
+   "status": "ok",
+   "seconds": 1.02455,
+   "threads_used": 2,
+   "tracked_peak": 24740096,
+   "spilled": 59467056,
+   "cold": false
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "threads": 8,
+   "limit": 33554432,
+   "process_peak": 47988736,
+   "status": "ok",
+   "seconds": 1.04738,
+   "threads_used": 2,
+   "tracked_peak": 24642368,
+   "spilled": 61460560,
+   "cold": false
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "threads": 8,
+   "limit": 33554432,
+   "process_peak": 45428736,
+   "status": "ok",
+   "seconds": 1.01157,
+   "threads_used": 2,
+   "tracked_peak": 24641664,
+   "spilled": 62149784,
+   "cold": false
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "threads": 8,
+   "limit": 33554432,
+   "process_peak": 46284800,
+   "status": "ok",
+   "seconds": 1.09292,
+   "threads_used": 2,
+   "tracked_peak": 24642176,
+   "spilled": 59156088,
    "cold": false
   },
   {
@@ -1047,9 +1047,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 33554432,
-   "process_peak": 98385920,
+   "process_peak": 104116224,
    "status": "out of memory",
-   "message": "out of memory: Out of Memory Error: failed to allocate data of size 256.0 KiB (31.8 MiB/32.0 MiB used)",
+   "message": "out of memory: Out of Memory Error: failed to allocate data of size 4.0 MiB (31.3 MiB/32.0 MiB used)",
    "cold": false
   },
   {
@@ -1057,9 +1057,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 33554432,
-   "process_peak": 112230400,
+   "process_peak": 117526528,
    "status": "ok",
-   "seconds": 1.6523605299989867,
+   "seconds": 1.5517958570017072,
    "cold": false
   },
   {
@@ -1067,9 +1067,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 33554432,
-   "process_peak": 109588480,
+   "process_peak": 118140928,
    "status": "ok",
-   "seconds": 1.4988141840003664,
+   "seconds": 1.599504693000199,
    "cold": false
   },
   {
@@ -1077,9 +1077,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 33554432,
-   "process_peak": 112959488,
+   "process_peak": 116269056,
    "status": "ok",
-   "seconds": 1.9909110729986423,
+   "seconds": 1.7639662889996544,
    "cold": false
   },
   {
@@ -1087,9 +1087,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 33554432,
-   "process_peak": 112222208,
+   "process_peak": 116408320,
    "status": "ok",
-   "seconds": 1.8094142509999074,
+   "seconds": 1.6398716139992757,
    "cold": false
   },
   {
@@ -1097,9 +1097,9 @@
    "query": "q18",
    "threads": 1,
    "limit": 33554432,
-   "process_peak": 112607232,
+   "process_peak": 116801536,
    "status": "ok",
-   "seconds": 1.988457120000021,
+   "seconds": 1.6090697859981447,
    "cold": false
   },
   {
@@ -1107,9 +1107,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 16777216,
-   "process_peak": 39079936,
+   "process_peak": 40103936,
    "status": "ok",
-   "seconds": 1.86314,
+   "seconds": 1.9684,
    "threads_used": 1,
    "tracked_peak": 12460352,
    "spilled": 72114592,
@@ -1120,9 +1120,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 16777216,
-   "process_peak": 39079936,
+   "process_peak": 40103936,
    "status": "ok",
-   "seconds": 1.60493,
+   "seconds": 1.96769,
    "threads_used": 1,
    "tracked_peak": 12460352,
    "spilled": 72114592,
@@ -1133,9 +1133,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 16777216,
-   "process_peak": 39079936,
+   "process_peak": 40103936,
    "status": "ok",
-   "seconds": 1.9145,
+   "seconds": 2.10043,
    "threads_used": 1,
    "tracked_peak": 12460352,
    "spilled": 72114592,
@@ -1146,9 +1146,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 16777216,
-   "process_peak": 39079936,
+   "process_peak": 40103936,
    "status": "ok",
-   "seconds": 2.17414,
+   "seconds": 1.93047,
    "threads_used": 1,
    "tracked_peak": 12460352,
    "spilled": 72114592,
@@ -1159,9 +1159,9 @@
    "query": "q18",
    "threads": 8,
    "limit": 16777216,
-   "process_peak": 39079936,
+   "process_peak": 40103936,
    "status": "ok",
-   "seconds": 1.91609,
+   "seconds": 2.08457,
    "threads_used": 1,
    "tracked_peak": 12460352,
    "spilled": 72114592,
@@ -1172,104 +1172,104 @@
    "query": "q18",
    "threads": 8,
    "limit": 16777216,
-   "process_peak": 86974464,
+   "process_peak": 94785536,
    "status": "out of memory",
-   "message": "out of memory: Out of Memory Error: failed to allocate data of size 1.0 MiB (15.9 MiB/16.0 MiB used)",
-   "cold": false
-  },
-  {
-   "engine": "duckdb",
-   "query": "q18",
-   "threads": 1,
-   "limit": 16777216,
-   "process_peak": 83271680,
-   "status": "out of memory",
-   "message": "out of memory: Out of Memory Error: could not allocate block of size 256.0 KiB (15.9 MiB/16.0 MiB used)",
-   "cold": false
-  },
-  {
-   "engine": "cerberus",
-   "query": "q18",
-   "threads": 8,
-   "limit": 8388608,
-   "process_peak": 39079936,
-   "status": "ok",
-   "seconds": 2.67765,
-   "threads_used": 1,
-   "tracked_peak": 6749328,
-   "spilled": 128409728,
-   "cold": false
-  },
-  {
-   "engine": "cerberus",
-   "query": "q18",
-   "threads": 8,
-   "limit": 8388608,
-   "process_peak": 39079936,
-   "status": "ok",
-   "seconds": 2.7403,
-   "threads_used": 1,
-   "tracked_peak": 6749328,
-   "spilled": 128409728,
-   "cold": false
-  },
-  {
-   "engine": "cerberus",
-   "query": "q18",
-   "threads": 8,
-   "limit": 8388608,
-   "process_peak": 39079936,
-   "status": "ok",
-   "seconds": 2.57443,
-   "threads_used": 1,
-   "tracked_peak": 6749328,
-   "spilled": 128409728,
-   "cold": false
-  },
-  {
-   "engine": "cerberus",
-   "query": "q18",
-   "threads": 8,
-   "limit": 8388608,
-   "process_peak": 39079936,
-   "status": "ok",
-   "seconds": 2.67595,
-   "threads_used": 1,
-   "tracked_peak": 6749328,
-   "spilled": 128409728,
-   "cold": false
-  },
-  {
-   "engine": "cerberus",
-   "query": "q18",
-   "threads": 8,
-   "limit": 8388608,
-   "process_peak": 39079936,
-   "status": "ok",
-   "seconds": 2.43208,
-   "threads_used": 1,
-   "tracked_peak": 6749328,
-   "spilled": 128409728,
-   "cold": false
-  },
-  {
-   "engine": "duckdb",
-   "query": "q18",
-   "threads": 8,
-   "limit": 8388608,
-   "process_peak": 81838080,
-   "status": "out of memory",
-   "message": "out of memory: Out of Memory Error: failed to allocate data of size 1.0 MiB (7.3 MiB/8.0 MiB used)",
+   "message": "out of memory: Out of Memory Error: failed to allocate data of size 256.0 KiB (15.8 MiB/16.0 MiB used)",
    "cold": false
   },
   {
    "engine": "duckdb",
    "query": "q18",
    "threads": 1,
-   "limit": 8388608,
-   "process_peak": 83120128,
+   "limit": 16777216,
+   "process_peak": 88567808,
    "status": "out of memory",
-   "message": "out of memory: Out of Memory Error: failed to allocate data of size 4.0 MiB (7.4 MiB/8.0 MiB used)",
+   "message": "out of memory: Out of Memory Error: could not allocate block of size 256.0 KiB (15.8 MiB/16.0 MiB used)",
+   "cold": false
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "threads": 8,
+   "limit": 8388608,
+   "process_peak": 40103936,
+   "status": "ok",
+   "seconds": 2.6431,
+   "threads_used": 1,
+   "tracked_peak": 6749328,
+   "spilled": 128409728,
+   "cold": false
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "threads": 8,
+   "limit": 8388608,
+   "process_peak": 40103936,
+   "status": "ok",
+   "seconds": 2.58134,
+   "threads_used": 1,
+   "tracked_peak": 6749328,
+   "spilled": 128409728,
+   "cold": false
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "threads": 8,
+   "limit": 8388608,
+   "process_peak": 40103936,
+   "status": "ok",
+   "seconds": 2.91244,
+   "threads_used": 1,
+   "tracked_peak": 6749328,
+   "spilled": 128409728,
+   "cold": false
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "threads": 8,
+   "limit": 8388608,
+   "process_peak": 40103936,
+   "status": "ok",
+   "seconds": 2.74638,
+   "threads_used": 1,
+   "tracked_peak": 6749328,
+   "spilled": 128409728,
+   "cold": false
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "threads": 8,
+   "limit": 8388608,
+   "process_peak": 40103936,
+   "status": "ok",
+   "seconds": 2.67388,
+   "threads_used": 1,
+   "tracked_peak": 6749328,
+   "spilled": 128409728,
+   "cold": false
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "threads": 8,
+   "limit": 8388608,
+   "process_peak": 87810048,
+   "status": "out of memory",
+   "message": "out of memory: Out of Memory Error: could not allocate block of size 184.0 KiB (7.9 MiB/8.0 MiB used)",
+   "cold": false
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "threads": 1,
+   "limit": 8388608,
+   "process_peak": 84238336,
+   "status": "out of memory",
+   "message": "out of memory: Out of Memory Error: failed to allocate data of size 4.0 MiB (4.1 MiB/8.0 MiB used)",
    "cold": false
   }
  ]
