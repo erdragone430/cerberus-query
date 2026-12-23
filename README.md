@@ -2,6 +2,8 @@
 
 **A SQL engine for Parquet files that returns the same result under any memory limit, thread count or batch size, or a clean out-of-memory error, checked against DuckDB on random queries.**
 
+The exception: sums and averages of `DOUBLE` columns can differ in their last digits between settings ([limitations](docs/limitations.md#results)). About even with DuckDB on Q3, Q5 and Q6, slower on Q1 and Q18 ([where it loses and why](docs/performance.md)).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/limits-dark.svg">
   <img src="docs/charts/limits-light.svg" alt="Time of TPC-H query 18 as the memory limit shrinks, for this engine and DuckDB">
@@ -12,7 +14,7 @@
 ./demo.sh               # one query with 1 GB and with 8 MB: same bytes, peak memory, spilled bytes
 ```
 
-[Design notes](docs/design.md) · [Limitations](docs/limitations.md) · [Where it loses and why](docs/performance.md)
+[Design notes](docs/design.md) · [Limitations](docs/limitations.md)
 
 ---
 
@@ -21,6 +23,11 @@ It is written in C++20 from the memory manager up: every hash table, sorted run 
 ```
 $ build/release/cerberus --data data/tpch-sf0.3 --memory-limit 8MB --threads 2 \
     "SELECT l_orderkey, sum(l_quantity) AS q FROM lineitem GROUP BY 1 ORDER BY q DESC LIMIT 3"
+l_orderkey|q
+1263015|320.00
+1544643|320.00
+502886|312.00
+3 rows, 0.196647 s, 2 threads, peak memory 8001168 bytes, spilled 14385112 bytes, process peak 22511616 bytes
 ```
 
 `EXPLAIN` shows the plan, `EXPLAIN ANALYZE` adds rows, time, peak memory and spilled bytes per operator. `cerberus --help` lists the options, and `include/cerberus/engine.h` is the C++ interface.
@@ -45,7 +52,7 @@ $ build/release/cerberus --data data/tpch-sf0.3 --memory-limit 8MB --threads 2 \
   <img src="docs/charts/trace-light.svg" alt="Tracked and resident memory and spilled bytes while query 18 runs">
 </picture>
 
-The limit covers the memory of the query. The process itself adds up to about 13 MiB: with a limit of 8 MiB, query 18 peaks at 20 MiB. [Peak memory at every limit, next to DuckDB](docs/performance.md#peak-memory-of-the-whole-process).
+The limit covers the memory of the query. The process itself adds up to about 13 MiB: with a limit of 8 MiB, query 18 peaks at 20 MiB. Each thread needs memory of its own, so small limits also mean fewer threads: with up to 8 allowed, query 18 runs on 4 at 64 MiB, 2 at 32 MiB and one at 16 and 8 MiB. [Peak memory at every limit, next to DuckDB](docs/performance.md#peak-memory-of-the-whole-process).
 
 ## Optimizer
 

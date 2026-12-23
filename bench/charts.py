@@ -105,7 +105,7 @@ def limits(theme, data, out):
     series = list(dict.fromkeys(k[:2] for k in points))  # the engine first
     xs = sorted({r["limit"] for r in runs}, key=lambda m: m or math.inf, reverse=True)
     name = lambda m: f"{m // MB} MiB" if m else "none"
-    label = lambda s: ("cerberus-query" if s[0] == "cerberus" else "DuckDB " + env["duckdb"]) + (", 1 thread" if s[1] == 1 else f", {s[1]} threads")
+    label = lambda s: ("cerberus-query" if s[0] == "cerberus" else "DuckDB " + env["duckdb"]) + (", 1 thread" if s[1] == 1 else f", {'up to ' * (s[0] == 'cerberus')}{s[1]} threads")
     done = {s: [m for m in xs if all(r["status"] == "ok" for r in points[(*s, m)])] for s in series}
     lowest = {s: min((m for m in done[s] if m), default=0) for s in series}
     ours, best = lowest[series[0]], min(lowest[s] for s in series[1:])
@@ -115,7 +115,7 @@ def limits(theme, data, out):
     else:
         takeaway = f"TPC-H Q18 completes with {name(ours)}, in DuckDB with {name(best)}"
     svg = Svg(theme, 505, takeaway, setup(env, f' · median and range of {env["repeat"]} warm run{"s" * (env["repeat"] > 1)}'))
-    left, right, top, bottom = 170, WIDTH - 30, 110, 340
+    left, right, top, bottom = 200, WIDTH - 30, 110, 340
     times = [r["seconds"] for r in runs if r["status"] == "ok"]
     low, high = 10 ** math.floor(math.log10(min(times))), max(times) * 1.15
     y = lambda s: bottom - (bottom - top) * math.log(s / low) / math.log(high / low)
@@ -147,6 +147,11 @@ def limits(theme, data, out):
             svg.path(line, color)
         for p in line:
             svg.dot(*p, color)
+    used = {m: max(r["threads_used"] for r in points[(*series[0], m)]) for m in done[series[0]]}
+    fewer = grouped([m for m in xs if used.get(m, series[0][1]) < series[0][1]], used.get)
+    if fewer:
+        svg.text(24, bottom + 136, "cerberus-query runs fewer threads when memory is short: "
+                 + ", ".join(f"{n} at {' and '.join(map(name, ms))}" for n, ms in fewer.items()) + ".", soft=True)
     busy(svg, env)
     svg.save(out)
 
