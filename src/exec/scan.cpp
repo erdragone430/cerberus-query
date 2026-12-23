@@ -1,5 +1,7 @@
 #include "exec/scan.h"
 
+#include <algorithm>
+
 namespace cq {
 namespace {
 struct ScanLocal final : LocalState {
@@ -9,9 +11,14 @@ struct ScanLocal final : LocalState {
 };
 }  // namespace
 
-ScanOperator::ScanOperator(QueryContext& context, std::shared_ptr<const ParquetTable> table, std::vector<int> columns)
+ScanOperator::ScanOperator(QueryContext& context, std::shared_ptr<const ParquetTable> table, std::vector<int> columns,
+                           const std::vector<ExprPtr>& skip)
     : Operator(context, "Scan"), context_(context), table_(std::move(table)), columns_(std::move(columns)) {
-  for (int g = 0; g < table_->num_row_groups(); ++g) row_groups_.push_back(g);
+  for (int g = 0; g < table_->num_row_groups(); ++g) {
+    if (std::all_of(skip.begin(), skip.end(), [&](const auto& p) { return table_->may_match(g, *p); })) row_groups_.push_back(g);
+  }
+  stats.row_groups = static_cast<uint64_t>(table_->num_row_groups());
+  stats.row_groups_read = row_groups_.size();
 }
 
 std::unique_ptr<LocalState> ScanOperator::make_local(MemoryClient& client) {

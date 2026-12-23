@@ -171,6 +171,10 @@ Case Runner::shrink(Case c, const Failure& failure, double max_seconds) {
       }
     }
     if (c.configs[0].batch_size != 2048) attempt([](Case& x) { x.configs[0].batch_size = 2048; });
+    for (auto rule : {&OptimizerRules::filter_pushdown, &OptimizerRules::projection_pushdown, &OptimizerRules::row_group_skipping,
+                      &OptimizerRules::join_order}) {
+      if (!(c.configs[0].rules.*rule)) attempt([&](Case& x) { x.configs[0].rules.*rule = true; });
+    }
   }
   return c;
 }

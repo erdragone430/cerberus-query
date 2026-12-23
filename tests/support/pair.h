@@ -20,14 +20,17 @@ class Pair {
     for (const char* t : {"customer", "lineitem", "nation", "orders", "region", "supplier"}) attach(t, tpch(t));
   }
 
-  // Empty if the engine agrees with DuckDB at every batch size.
+  // Empty if the engine agrees with DuckDB at every batch size, with the
+  // optimizer rules on and off.
   std::string check(const std::string& sql, const std::vector<ref::OrderKey>& order = {}) {
     const auto expected = db.query(sql);
-    for (uint32_t batch : {1u, 7u, 2048u}) {
+    const OptimizerRules none{false, false, false, false};
+    for (const auto& [batch, rules] : {std::pair{1u, OptimizerRules{}}, {7u, none}, {2048u, OptimizerRules{}}, {2048u, none}}) {
       config.batch_size = batch;
+      config.rules = rules;
       const auto ours = engine.query(sql, config);
       const std::string d = ref::compare(ours.rows, expected, order);
-      if (!d.empty()) return "batch size " + std::to_string(batch) + ": " + d;
+      if (!d.empty()) return "batch size " + std::to_string(batch) + (rules.join_order ? "" : ", no rules") + ": " + d;
     }
     return "";
   }

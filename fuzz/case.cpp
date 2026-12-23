@@ -327,6 +327,10 @@ class Generator {
     static const std::vector<uint32_t> sizes = {1, 7, 2048, 0};
     q.batch_size = r_.pick(sizes);
     if (q.batch_size == 0) q.batch_size = static_cast<uint32_t>(1 + r_.below(5000));
+    if (r_.chance(60)) {
+      const bool off = r_.chance(40);  // all off, or a random subset
+      q.rules = {!off && r_.chance(50), !off && r_.chance(50), !off && r_.chance(50), !off && r_.chance(50)};
+    }
     return q;
   }
 
@@ -433,6 +437,13 @@ std::string Case::insert_sql() const {
 
 Case generate(uint64_t seed) { return Generator(seed).run(); }
 
-std::string to_string(const QueryConfig& c) { return "--batch-size " + std::to_string(c.batch_size); }
+std::string to_string(const QueryConfig& c) {
+  std::string s = "--batch-size " + std::to_string(c.batch_size);
+  if (!c.rules.filter_pushdown) s += " --without filter_pushdown";
+  if (!c.rules.projection_pushdown) s += " --without projection_pushdown";
+  if (!c.rules.row_group_skipping) s += " --without row_group_skipping";
+  if (!c.rules.join_order) s += " --without join_order";
+  return s;
+}
 
 }  // namespace cq::fuzz

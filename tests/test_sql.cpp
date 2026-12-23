@@ -125,6 +125,13 @@ TEST_CASE("sql: ties under LIMIT do not depend on the batch size") {
   for (const auto& s : seen) CHECK(s == seen[0]);
 }
 
+TEST_CASE("sql: decimals compare exactly") {
+  Pair p;
+  p.table("t", "SELECT -0.0037::DECIMAL(38,4) AS a, -0.003663::DECIMAL(18,6) AS b, -0.0037::DECIMAL(18,6) AS c");
+  CHECK(p.engine.query("SELECT a = b, a = c FROM t").rows[0][0].to_string() == "false");
+  CHECK(p.engine.query("SELECT a = b, a = c FROM t").rows[0][1].to_string() == "true");
+}
+
 TEST_CASE("sql: errors") {
   Sample p;
   for (const char* sql : {"SELEC 1", "", "SELECT 1; SELECT 2", "SELECT nope FROM t", "SELECT id FROM nope", "SELECT id FROM t, u",

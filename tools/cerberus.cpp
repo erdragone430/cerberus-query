@@ -12,6 +12,8 @@ int usage() {
                "  --data DIR          register every DIR/*.parquet as a table (default: .)\n"
                "  --table NAME=FILE   register one table\n"
                "  --batch-size N      rows per batch (default: 2048)\n"
+               "  --without RULE      turn off an optimizer rule: filter_pushdown, projection_pushdown,\n"
+               "                      row_group_skipping or join_order (can be repeated)\n"
                "  --quiet             print only the statistics\n";
   return 2;
 }
@@ -37,7 +39,14 @@ int main(int argc, char** argv) {
         if (eq == std::string::npos) return usage();
         tables.emplace_back(t.substr(0, eq), t.substr(eq + 1));
       } else if (arg == "--batch-size") config.batch_size = static_cast<uint32_t>(std::stoul(value()));
-      else if (arg == "--quiet") quiet = true;
+      else if (arg == "--without") {
+        const std::string rule = value();
+        if (rule == "filter_pushdown") config.rules.filter_pushdown = false;
+        else if (rule == "projection_pushdown") config.rules.projection_pushdown = false;
+        else if (rule == "row_group_skipping") config.rules.row_group_skipping = false;
+        else if (rule == "join_order") config.rules.join_order = false;
+        else return usage();
+      } else if (arg == "--quiet") quiet = true;
       else if (arg.starts_with("--") || !sql.empty()) return usage();
       else sql = arg;
     }

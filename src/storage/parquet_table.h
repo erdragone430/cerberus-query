@@ -25,6 +25,17 @@ struct TableColumn {
   std::string unsupported;  // non-empty: why the column cannot be read
 };
 
+// What the footer says about one column of one row group. Bounds are
+// inclusive and may be wider than the data.
+struct ColumnStatistics {
+  std::optional<Value> min;
+  std::optional<Value> max;
+  int64_t null_count = -1;      // -1: unknown
+  int64_t distinct_count = -1;  // -1: unknown
+};
+
+struct Expr;
+
 class ParquetTable {
  public:
   explicit ParquetTable(std::string path);  // throws Io, Unsupported
@@ -36,6 +47,10 @@ class ParquetTable {
   int64_t row_group_rows(int row_group) const;
   // Upper bound for the memory needed to decode `columns` of any one row group.
   size_t decode_memory(const std::vector<int>& columns) const;
+  ColumnStatistics statistics(int row_group, int column) const;
+  // False only if the statistics prove that no row of the group satisfies the
+  // predicate, whose columns are positions in the table.
+  bool may_match(int row_group, const Expr& predicate) const;
   const std::shared_ptr<parquet::FileMetaData>& metadata() const { return metadata_; }
 
  private:

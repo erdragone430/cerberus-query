@@ -54,6 +54,7 @@ struct LogicalPlan {
   std::shared_ptr<const ParquetTable> table;
   std::string table_name;
   std::vector<int> table_columns;  // parallel to fields
+  std::vector<ExprPtr> skip;       // row groups that cannot satisfy all of these are not read
   // Filter, JoinGroup: a conjunction
   std::vector<ExprPtr> predicates;
   // Project: parallel to fields
@@ -70,6 +71,7 @@ struct LogicalPlan {
   std::optional<uint64_t> limit;
   uint64_t offset = 0;
 
+  double estimated_rows = 0;
   std::vector<const OperatorStats*> stats;  // of the operators that run this node
 
   bool has_field(int id) const;

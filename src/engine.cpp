@@ -41,7 +41,7 @@ QueryResult Engine::query(const std::string& sql, const QueryConfig& config, Row
     const auto t = tables_.find(name);
     return t == tables_.end() ? nullptr : t->second;
   });
-  PlanPtr plan = optimize(std::move(statement.plan));
+  PlanPtr plan = optimize(std::move(statement.plan), config.rules);
   if (statement.explain) {
     result.columns = {{"plan", {TypeId::Varchar}}};
     for (auto& line : explain(*plan)) on_row({Value::varchar(std::move(line))});

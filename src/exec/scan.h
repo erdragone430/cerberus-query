@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "exec/operator.h"
+#include "plan/expr.h"
 #include "storage/parquet_table.h"
 
 namespace cq {
@@ -11,7 +12,10 @@ namespace cq {
 class ScanOperator final : public Operator {
  public:
   // `columns` are positions in the table; the batch has them in this order.
-  ScanOperator(QueryContext& context, std::shared_ptr<const ParquetTable> table, std::vector<int> columns);
+  // Row groups whose statistics rule out any of the `skip` predicates (over
+  // table positions) are not read.
+  ScanOperator(QueryContext& context, std::shared_ptr<const ParquetTable> table, std::vector<int> columns,
+               const std::vector<ExprPtr>& skip = {});
 
   std::unique_ptr<LocalState> make_local(MemoryClient& client) override;
   size_t dynamic_minimum() const override { return table_->decode_memory(columns_); }

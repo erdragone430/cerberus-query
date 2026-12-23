@@ -57,7 +57,7 @@ add_test(NAME tpch_data COMMAND tpch_gen 0.01 ${CMAKE_SOURCE_DIR}/data/tpch-sf0.
 set_tests_properties(tpch_data PROPERTIES FIXTURES_SETUP tpch)
 
 # One ctest entry per area, so that they run at the same time.
-foreach(area memory types vector expr scan agg sql tpch)
+foreach(area memory types vector expr scan agg sql optimizer tpch)
   add_test(NAME ${area} COMMAND unit_tests "-tc=${area}:*")
   set_tests_properties(${area} PROPERTIES FIXTURES_REQUIRED tpch)
 endforeach()

@@ -12,8 +12,17 @@ namespace cq {
 
 class ParquetTable;
 
+// Each rule can be turned off. That changes the plan, never the result.
+struct OptimizerRules {
+  bool filter_pushdown = true;
+  bool projection_pushdown = true;
+  bool row_group_skipping = true;
+  bool join_order = true;
+};
+
 struct QueryConfig {
   uint32_t batch_size = 2048;
+  OptimizerRules rules;
 };
 
 struct ResultColumn {

@@ -7,6 +7,8 @@
 #include <cstring>
 #include <stdexcept>
 
+#include "common/vector.h"
+
 namespace cq::ref {
 
 struct DuckDb::Handles {
@@ -162,8 +164,6 @@ int compare_exact(const std::vector<Value>& a, const std::vector<Value>& b) {
   return 0;
 }
 
-double sort_rank(double d) { return std::isnan(d) ? HUGE_VAL : d; }
-
 bool close(double a, double b) {
   if (std::isnan(a) || std::isnan(b)) return std::isnan(a) && std::isnan(b);
   if (a == b) return true;
@@ -191,8 +191,7 @@ std::vector<const std::vector<Value>*> sorted(const Rows& rows) {
     if (int d = compare_exact(*a, *b)) return d < 0;
     for (size_t c = 0; c < a->size(); ++c) {
       if ((*a)[c].null || (*a)[c].type.id != TypeId::Double) continue;
-      const double x = sort_rank((*a)[c].d), y = sort_rank((*b)[c].d);
-      if (x != y) return x < y;
+      if (int d = compare_double((*a)[c].d, (*b)[c].d)) return d < 0;
     }
     return false;
   });
@@ -224,7 +223,7 @@ std::string compare(const Rows& ours, const Rows& expected, const std::vector<Or
     for (const OrderKey& k : order) {
       const Value &a = ours[r - 1][k.column], &b = ours[r][k.column];
       int d = compare_exact(a, b);
-      if (d == 0 && !a.null && a.type.id == TypeId::Double) d = sort_rank(a.d) < sort_rank(b.d) ? -1 : sort_rank(a.d) > sort_rank(b.d);
+      if (d == 0 && !a.null && a.type.id == TypeId::Double) d = compare_double(a.d, b.d);
       if (k.descending && !a.null && !b.null) d = -d;
       if (d < 0) break;
       if (d > 0) return "rows " + std::to_string(r - 1) + " and " + std::to_string(r) + " are out of order: " + show(ours[r - 1]) + ", " + show(ours[r]);

@@ -1,6 +1,7 @@
 #include "plan/physical.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "exec/aggregate.h"
 #include "exec/join.h"
@@ -22,7 +23,14 @@ class Builder {
   // on are finished first.
   void build(LogicalPlan& plan, Pipeline& out) {
     switch (plan.kind) {
-      case PlanKind::Scan: add(plan, out, std::make_unique<ScanOperator>(context_, plan.table, plan.table_columns)); return;
+      case PlanKind::Scan: {
+        std::vector<ExprPtr> skip;
+        for (const auto& p : plan.skip) {
+          skip.push_back(map_columns(p, [&](int id) { return plan.table_columns[plan.position(id)]; }));
+        }
+        add(plan, out, std::make_unique<ScanOperator>(context_, plan.table, plan.table_columns, skip));
+        return;
+      }
       case PlanKind::Filter: {
         LogicalPlan& input = *plan.children[0];
         build(input, out);
@@ -186,7 +194,8 @@ std::string describe(const LogicalPlan& p) {
 }
 
 void explain(const LogicalPlan& p, int depth, std::vector<std::string>& out) {
-  out.push_back(std::string(static_cast<size_t>(depth) * 2, ' ') + describe(p));
+  out.push_back(std::string(static_cast<size_t>(depth) * 2, ' ') + describe(p) + "  (~" +
+                std::to_string(std::llround(p.estimated_rows)) + " rows)");
   for (const auto& c : p.children) explain(*c, depth + 1, out);
 }
 

@@ -31,6 +31,8 @@ struct OperatorStats {
   std::atomic<uint64_t> spilled_bytes{0};
   std::atomic<int64_t> memory{0};
   std::atomic<int64_t> peak_memory{0};
+  uint64_t row_groups = 0;  // scans only
+  uint64_t row_groups_read = 0;
 };
 
 class MemoryManager;

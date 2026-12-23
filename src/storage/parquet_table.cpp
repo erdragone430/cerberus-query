@@ -4,9 +4,12 @@
 #include <arrow/memory_pool.h>
 #include <arrow/status.h>
 #include <parquet/api/reader.h>
+#include <parquet/statistics.h>
 
 #include <algorithm>
 #include <cstdlib>
+
+#include "plan/expr.h"
 
 namespace cq {
 namespace {
@@ -102,6 +105,91 @@ size_t ParquetTable::decode_memory(const std::vector<int>& columns) const {
     most = std::max(most, total);
   }
   return most;
+}
+
+namespace {
+
+template <class DType, class Convert>
+void read_bounds(const parquet::Statistics& s, ColumnStatistics& out, Convert convert) {
+  const auto& typed = static_cast<const parquet::TypedStatistics<DType>&>(s);
+  out.min = convert(typed.min());
+  out.max = convert(typed.max());
+}
+
+// -1, 0, 1. Both values have the same type.
+int compare(const Value& a, const Value& b) {
+  if (a.type.id == TypeId::Varchar) return a.s < b.s ? -1 : a.s > b.s;
+  if (a.type.id == TypeId::Double) return compare_double(a.d, b.d);
+  return a.i < b.i ? -1 : a.i > b.i;
+}
+
+}  // namespace
+
+ColumnStatistics ParquetTable::statistics(int row_group, int column) const {
+  return guarded(path_, [&] {
+    ColumnStatistics out;
+    const auto chunk = metadata_->RowGroup(row_group)->ColumnChunk(column);
+    const auto s = chunk->statistics();
+    const Type type = columns_[static_cast<size_t>(column)].type;
+    if (!s || !columns_[static_cast<size_t>(column)].unsupported.empty()) return out;
+    if (s->HasNullCount()) out.null_count = s->null_count();
+    if (s->HasDistinctCount()) out.distinct_count = s->distinct_count();
+    if (!s->HasMinMax()) return out;
+    const auto integer = [&](auto v) { return Value::integer(type, v); };
+    switch (chunk->type()) {
+      case parquet::Type::BOOLEAN: read_bounds<parquet::BooleanType>(*s, out, integer); break;
+      case parquet::Type::INT32: read_bounds<parquet::Int32Type>(*s, out, integer); break;
+      case parquet::Type::INT64: read_bounds<parquet::Int64Type>(*s, out, integer); break;
+      case parquet::Type::DOUBLE:
+        read_bounds<parquet::DoubleType>(*s, out, [](double v) { return Value::real(v); });
+        // Writers leave NaN out of the bounds, but it compares above them.
+        out.max.reset();
+        break;
+      case parquet::Type::BYTE_ARRAY:
+        read_bounds<parquet::ByteArrayType>(*s, out, [](const parquet::ByteArray& v) {
+          return Value::varchar({reinterpret_cast<const char*>(v.ptr), v.len});
+        });
+        break;
+      case parquet::Type::FIXED_LEN_BYTE_ARRAY: {
+        const int len = metadata_->schema()->Column(column)->type_length();
+        read_bounds<parquet::FLBAType>(*s, out, [&](parquet::FLBA v) { return integer(from_big_endian(v.ptr, len)); });
+        break;
+      }
+      default: break;
+    }
+    return out;
+  });
+}
+
+bool ParquetTable::may_match(int row_group, const Expr& p) const {
+  if (p.kind == ExprKind::And) {
+    return std::all_of(p.args.begin(), p.args.end(), [&](const auto& a) { return may_match(row_group, *a); });
+  }
+  if (p.kind == ExprKind::Or) {
+    return std::any_of(p.args.begin(), p.args.end(), [&](const auto& a) { return may_match(row_group, *a); });
+  }
+  if (p.kind != ExprKind::Compare) return true;
+  const Expr *column = p.args[0].get(), *literal = p.args[1].get();
+  CompareOp op = p.compare;
+  if (column->kind == ExprKind::Literal) {
+    std::swap(column, literal);
+    op = flip(op);
+  }
+  if (column->kind != ExprKind::Column || literal->kind != ExprKind::Literal || literal->literal.null) return true;
+  const ColumnStatistics s = statistics(row_group, column->column);
+  if (s.null_count == row_group_rows(row_group)) return false;  // NULL satisfies no comparison
+  const Value& v = literal->literal;
+  const bool above_min = !s.min || compare(*s.min, v) < 0, at_min = s.min && compare(*s.min, v) == 0;
+  const bool below_max = !s.max || compare(v, *s.max) < 0, at_max = s.max && compare(v, *s.max) == 0;
+  switch (op) {
+    case CompareOp::Eq: return (above_min || at_min) && (below_max || at_max);
+    case CompareOp::Lt: return above_min;
+    case CompareOp::Le: return above_min || at_min;
+    case CompareOp::Gt: return below_max;
+    case CompareOp::Ge: return below_max || at_max;
+    case CompareOp::Ne: return true;
+  }
+  return true;
 }
 
 // Arrow allocates through this, so its buffers count against the query's budget.
