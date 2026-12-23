@@ -65,6 +65,27 @@ The joins of Q5 take 314 ms against 76 ms. The scan makes up most of the query i
 
 The time grows as the limit shrinks, because groups that do not fit are written to disk and merged later. Fewer threads can also run, as each needs memory of its own: four with 64 MiB, two with 32, one with 16 and 8. With 128 MiB both engines take about the same time. DuckDB with 8 threads fails at 64 MiB; with one thread, which needs less memory, it completes at 32 MiB and fails at 16 MiB.
 
+### Peak memory of the whole process
+
+The limit covers the memory of the query, not the whole process. The program, its libraries, thread stacks and file metadata add about 13 MiB that do not shrink with it: a trivial query peaks at 11 MiB, and Q18 peaks 10 to 13 MiB above each limit from 64 MiB down. Files with many more columns or row groups have more metadata and add more. With 8 MiB for the query, plan for a process of about 21 MiB.
+
+Peak resident memory of Q18 in MiB, median of five runs, as Linux reports it for the process (`VmHWM`). Both engines run as their own command line tool.
+
+| Memory limit | cerberus-query, up to 8 threads | DuckDB 2.0.1, 8 threads | DuckDB 2.0.1, 1 thread |
+| --- | --- | --- | --- |
+| none, trivial query | 11 | 44 | 44 |
+| none | 130 | 198 | 183 |
+| 1024 MiB | 130 | 184 | 182 |
+| 512 MiB | 129 | 200 | 182 |
+| 256 MiB | 130 | 184 | 164 |
+| 128 MiB | 121 | 152 | 134 |
+| 64 MiB | 74 | 127 (out of memory) | 116 |
+| 32 MiB | 43 | 68 (out of memory) | 81 |
+| 16 MiB | 29 | 62 (out of memory) | 58 (out of memory) |
+| 8 MiB | 21 | 55 (out of memory) | 55 (out of memory) |
+
+"Out of memory" means that the query failed; the number is the peak until then. DuckDB's process is larger from the start (44 MiB for the trivial query), as it is a complete database. Its limit does not cover the whole process either.
+
 ## Threads
 
 ![Speedup from one thread to all](charts/threads-light.svg)

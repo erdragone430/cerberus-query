@@ -314,6 +314,22 @@ def profile_table(data):
         print(f"| {name} | {'cerberus-query' if engine == 'cerberus' else 'DuckDB'} | {' | '.join(cells)} |")
 
 
+def memory_table(data):
+    env = data["environment"]
+    points = grouped(data["runs"], lambda r: (r["query"], r["limit"], r["engine"], r["threads"]))
+    engines = list(dict.fromkeys(k[2:] for k in points))
+    names = [f"cerberus-query, up to {n} threads" if e == "cerberus" else f"DuckDB {env['duckdb']}, {n} thread{'s' * (n > 1)}" for e, n in engines]
+    print(f"| Memory limit | {' | '.join(names)} |\n| --- |{' --- |' * len(names)}")
+    for query, limit in dict.fromkeys(k[:2] for k in points):
+        cells = []
+        for engine in engines:
+            runs = points[query, limit, *engine]
+            failed = any(r["status"] != "ok" for r in runs)
+            cells.append(f"{median(r['process_peak'] for r in runs) / MB:.0f}{' (out of memory)' * failed}")
+        name = "none, trivial query" if query == "none" else f"{limit // MB} MiB" if limit else "none"
+        print(f"| {name} | {' | '.join(cells)} |")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--results", default=ROOT / "bench/results", type=pathlib.Path)
@@ -323,7 +339,9 @@ def main():
     if args.table:
         table(json.loads((args.results / "queries.json").read_text()))
         print()
-        return profile_table(json.loads((args.results / "profile.json").read_text()))
+        profile_table(json.loads((args.results / "profile.json").read_text()))
+        print()
+        return memory_table(json.loads((args.results / "memory.json").read_text()))
     args.out.mkdir(parents=True, exist_ok=True)
     for draw in (limits, matrix, trace, rules, threads):
         for theme in THEMES:

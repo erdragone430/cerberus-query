@@ -3,14 +3,15 @@
 
 usage: run.py [--data DIR] [--results DIR] [--repeat N] [--threads N] [--quick] [experiment...]
 
-Experiments: queries, limits, rules, threads, trace, profile, matrix (default:
-all).
+Experiments: queries, limits, rules, threads, trace, profile, memory,
+matrix (default: all).
 Every measurement is a process of its own, for both engines, and the result of
 every run is compared with the first unlimited DuckDB run. "Warm" means that the
 files are in the operating system's cache; "cold" that they were dropped from it.
 """
 import argparse
 import csv
+import hashlib
 import json
 import os
 import pathlib
@@ -18,8 +19,10 @@ import platform
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
+import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ENGINE = ROOT / "build/release/cerberus"
@@ -28,6 +31,10 @@ QUERIES = ["q1", "q3", "q5", "q6", "q18"]
 RULES = ["filter_pushdown", "projection_pushdown", "row_group_skipping", "join_order"]
 MB = 1024 * 1024
 
+
+# DuckDB's own command line tool, to measure its memory without that of Python.
+DUCKDB_CLI = "https://github.com/duckdb/duckdb/releases/download/v2.0.1/duckdb-cli-linux-amd64.tar.gz"
+DUCKDB_CLI_SHA256 = "b676268be4d39e4e41a904442c9796c9914e645cc085c7505f048f2c992b5eca"
 
 # What an aggregation costs, by kind and number of keys and sums.
 AGGREGATIONS = [f"SELECT {columns} FROM lineitem GROUP BY {keys}" for columns, keys in (
@@ -218,6 +225,59 @@ class Bench:
                     out.append({"engine": engine, "query": name, "threads": 1, "milliseconds": times})
         return out
 
+    def duckdb_cli(self):
+        folder = ROOT / ".deps/duckdb-cli-2.0.1"
+        if not (folder / "duckdb").exists():
+            folder.mkdir(parents=True, exist_ok=True)
+            archive = folder / "cli.tar.gz"
+            urllib.request.urlretrieve(DUCKDB_CLI, archive)
+            if hashlib.sha256(archive.read_bytes()).hexdigest() != DUCKDB_CLI_SHA256:
+                sys.exit(f"wrong checksum: {archive}")
+            with tarfile.open(archive) as t:
+                t.extract("duckdb", folder, filter="data")
+        return folder / "duckdb"
+
+    def memory(self):
+        """Peak resident memory of both command line tools: before any real work (query "none"), and for Q18."""
+        cli = self.duckdb_cli()
+        trivial = "SELECT count(*) FROM region"
+        self.once("duckdb", "q18", self.args.threads)  # the expected result
+
+        def cerberus(query, threads, limit):
+            if query == "q18":
+                return self.once("cerberus", query, threads, limit=limit)
+            command = [ENGINE, "--data", self.args.data, "--threads", str(threads), trivial]
+            message = subprocess.run(command, capture_output=True, text=True, check=True).stderr
+            return {"status": "ok", "process_peak": int(re.search(r"process peak (\d+)", message)[1])}
+
+        def duck(query, threads, limit):
+            with tempfile.TemporaryDirectory(dir=self.args.temp) as temp:
+                setup = [f"SET threads = {threads}", f"SET temp_directory = '{temp}'", "SET preserve_insertion_order = false"]
+                setup += [f"SET memory_limit = '{limit}B'"] if limit else []
+                setup += [f"CREATE VIEW {t} AS SELECT * FROM '{self.args.data}/{t}.parquet'" for t in ("customer", "lineitem", "nation", "orders", "region", "supplier")]
+                sql = text(ROOT / f"bench/queries/{query}.sql").rstrip(";") if query == "q18" else trivial
+                # The peak is read by the same process, which goes on after an error.
+                script = ";\n".join([*setup, sql, "SELECT 'peak', regexp_extract(content, 'VmHWM:\\s+(\\d+)', 1) FROM read_text('/proc/self/status')"]) + ";\n"
+                p = subprocess.run([cli, "-init", "/dev/null", "-csv", "-noheader"], input=script, capture_output=True, text=True,
+                                   env={"PATH": "/usr/bin", "HOME": temp})
+            *lines, last = p.stdout.splitlines()
+            run = {"status": "ok", "process_peak": int(last.removeprefix("peak,")) * 1024}
+            if "Out of Memory" in p.stderr:
+                return {**run, "status": "out of memory", "message": p.stderr.strip().splitlines()[0]}
+            rows = list(csv.reader(lines))
+            if p.stderr.strip() or (query == "q18" and not same(rows, self.expected["q18"])):
+                sys.exit(f"DuckDB CLI, {query}, limit {limit}: {p.stderr or 'wrong result'}")
+            return run
+
+        limits = [0, 8 * MB] if self.args.quick else [0] + [m * MB for m in (1024, 512, 256, 128, 64, 32, 16, 8)]
+        out = []
+        for query, limit in [("none", 0)] + [("q18", m) for m in limits]:
+            for engine, measure, threads in (("cerberus", cerberus, self.args.threads), ("duckdb", duck, self.args.threads), ("duckdb", duck, 1)):
+                runs = [{"engine": engine, "query": query, "limit": limit, **measure(query, threads, limit), "threads": threads} for _ in range(self.args.repeat)]
+                print(" ", engine, query, threads, limit // MB, [f"{r['process_peak'] / MB:.1f}{'' if r['status'] == 'ok' else ' ' + r['status']}" for r in runs], flush=True)
+                out += runs
+        return out
+
     def matrix(self):
         with tempfile.NamedTemporaryFile("r", suffix=".csv") as f:
             cases = 10 if self.args.quick else 150
@@ -242,7 +302,7 @@ def main():
     if os.getloadavg()[0] > 1.5:
         print(f"warning: the machine is busy (load {os.getloadavg()[0]:.1f}); times will be too long and noisy", file=sys.stderr)
     bench = Bench(args)
-    for name in args.experiments or ["queries", "limits", "rules", "threads", "trace", "profile", "matrix"]:
+    for name in args.experiments or ["queries", "limits", "rules", "threads", "trace", "profile", "memory", "matrix"]:
         print(name, flush=True)
         env = environment(args)
         runs = getattr(bench, name)()

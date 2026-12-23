@@ -1,0 +1,1441 @@
+{
+ "environment": {
+  "commit": "d18cf37901fc9a44bd25049daeb6c5b333de0568",
+  "cpu": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+  "cores": 8,
+  "hardware_threads": 16,
+  "memory_bytes": 16449773568,
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "flags": "-O3 -g1 -DNDEBUG -march=x86-64-v3",
+  "duckdb": "2.0.1",
+  "arrow": "26.0.1",
+  "data": "tpch-sf1",
+  "input_bytes": {
+   "customer": 12318884,
+   "lineitem": 205482956,
+   "nation": 2440,
+   "orders": 56102553,
+   "part": 6322812,
+   "partsupp": 42339286,
+   "region": 1065,
+   "supplier": 792375
+  },
+  "repeat": 5,
+  "load_average_before": 4.4677734375,
+  "time": "2026-12-23T15:53:37Z",
+  "load_average_after": 4.25830078125
+ },
+ "runs": [
+  {
+   "engine": "cerberus",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 11796480,
+   "threads": 8
+  },
+  {
+   "engine": "cerberus",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 12177408,
+   "threads": 8
+  },
+  {
+   "engine": "cerberus",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 11243520,
+   "threads": 8
+  },
+  {
+   "engine": "cerberus",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 12099584,
+   "threads": 8
+  },
+  {
+   "engine": "cerberus",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 11722752,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 46333952,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 46313472,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 46432256,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 47362048,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 47337472,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 46096384,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 46075904,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 46129152,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 46178304,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "none",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 47185920,
+   "threads": 1
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 0,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.24236,
+   "threads_used": 8,
+   "tracked_peak": 106303360,
+   "spilled": 0,
+   "process_peak": 136241152
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 0,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.248352,
+   "threads_used": 8,
+   "tracked_peak": 105974848,
+   "spilled": 0,
+   "process_peak": 137449472
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 0,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.239049,
+   "threads_used": 8,
+   "tracked_peak": 107089792,
+   "spilled": 0,
+   "process_peak": 134336512
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 0,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.237484,
+   "threads_used": 8,
+   "tracked_peak": 107286400,
+   "spilled": 0,
+   "process_peak": 135561216
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 0,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.235929,
+   "threads_used": 8,
+   "tracked_peak": 106105920,
+   "spilled": 0,
+   "process_peak": 136671232
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 211873792,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 203886592,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 209117184,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 207466496,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 205381632,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 191197184,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 185425920,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 193323008,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 191856640,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 0,
+   "status": "ok",
+   "process_peak": 198373376,
+   "threads": 1
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 1073741824,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.22017,
+   "threads_used": 8,
+   "tracked_peak": 111914496,
+   "spilled": 0,
+   "process_peak": 137351168
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 1073741824,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.21853,
+   "threads_used": 8,
+   "tracked_peak": 112373248,
+   "spilled": 0,
+   "process_peak": 136667136
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 1073741824,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.220805,
+   "threads_used": 8,
+   "tracked_peak": 112176640,
+   "spilled": 0,
+   "process_peak": 136630272
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 1073741824,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.218607,
+   "threads_used": 8,
+   "tracked_peak": 109656960,
+   "spilled": 0,
+   "process_peak": 134606848
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 1073741824,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.217477,
+   "threads_used": 8,
+   "tracked_peak": 111128064,
+   "spilled": 0,
+   "process_peak": 136744960
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 1073741824,
+   "status": "ok",
+   "process_peak": 190976000,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 1073741824,
+   "status": "ok",
+   "process_peak": 191348736,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 1073741824,
+   "status": "ok",
+   "process_peak": 196067328,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 1073741824,
+   "status": "ok",
+   "process_peak": 197033984,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 1073741824,
+   "status": "ok",
+   "process_peak": 193138688,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 1073741824,
+   "status": "ok",
+   "process_peak": 190263296,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 1073741824,
+   "status": "ok",
+   "process_peak": 190926848,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 1073741824,
+   "status": "ok",
+   "process_peak": 193232896,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 1073741824,
+   "status": "ok",
+   "process_peak": 191234048,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 1073741824,
+   "status": "ok",
+   "process_peak": 192348160,
+   "threads": 1
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 536870912,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.235674,
+   "threads_used": 8,
+   "tracked_peak": 105845888,
+   "spilled": 0,
+   "process_peak": 135290880
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 536870912,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.233612,
+   "threads_used": 8,
+   "tracked_peak": 106108224,
+   "spilled": 0,
+   "process_peak": 134402048
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 536870912,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.242332,
+   "threads_used": 8,
+   "tracked_peak": 104207680,
+   "spilled": 0,
+   "process_peak": 137052160
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 536870912,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.227493,
+   "threads_used": 8,
+   "tracked_peak": 109450368,
+   "spilled": 0,
+   "process_peak": 136105984
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 536870912,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.224894,
+   "threads_used": 8,
+   "tracked_peak": 109682624,
+   "spilled": 0,
+   "process_peak": 134311936
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 536870912,
+   "status": "ok",
+   "process_peak": 209530880,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 536870912,
+   "status": "ok",
+   "process_peak": 215826432,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 536870912,
+   "status": "ok",
+   "process_peak": 215453696,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 536870912,
+   "status": "ok",
+   "process_peak": 209207296,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 536870912,
+   "status": "ok",
+   "process_peak": 204480512,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 536870912,
+   "status": "ok",
+   "process_peak": 187080704,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 536870912,
+   "status": "ok",
+   "process_peak": 190824448,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 536870912,
+   "status": "ok",
+   "process_peak": 197165056,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 536870912,
+   "status": "ok",
+   "process_peak": 200544256,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 536870912,
+   "status": "ok",
+   "process_peak": 167804928,
+   "threads": 1
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 268435456,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.245741,
+   "threads_used": 8,
+   "tracked_peak": 106173568,
+   "spilled": 0,
+   "process_peak": 135053312
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 268435456,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.243114,
+   "threads_used": 8,
+   "tracked_peak": 104476352,
+   "spilled": 0,
+   "process_peak": 136134656
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 268435456,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.247235,
+   "threads_used": 8,
+   "tracked_peak": 106114752,
+   "spilled": 0,
+   "process_peak": 134356992
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 268435456,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.252098,
+   "threads_used": 8,
+   "tracked_peak": 105614592,
+   "spilled": 0,
+   "process_peak": 136798208
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 268435456,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.245617,
+   "threads_used": 8,
+   "tracked_peak": 101784320,
+   "spilled": 0,
+   "process_peak": 136368128
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 268435456,
+   "status": "ok",
+   "process_peak": 194138112,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 268435456,
+   "status": "ok",
+   "process_peak": 193351680,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 268435456,
+   "status": "ok",
+   "process_peak": 196837376,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 268435456,
+   "status": "ok",
+   "process_peak": 192704512,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 268435456,
+   "status": "ok",
+   "process_peak": 193187840,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 268435456,
+   "status": "ok",
+   "process_peak": 175284224,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 268435456,
+   "status": "ok",
+   "process_peak": 172285952,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 268435456,
+   "status": "ok",
+   "process_peak": 172453888,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 268435456,
+   "status": "ok",
+   "process_peak": 171425792,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 268435456,
+   "status": "ok",
+   "process_peak": 173780992,
+   "threads": 1
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 134217728,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.220101,
+   "threads_used": 8,
+   "tracked_peak": 90643584,
+   "spilled": 17422768,
+   "process_peak": 126656512
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 134217728,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.220221,
+   "threads_used": 8,
+   "tracked_peak": 90726144,
+   "spilled": 18223480,
+   "process_peak": 128462848
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 134217728,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.226001,
+   "threads_used": 8,
+   "tracked_peak": 90644608,
+   "spilled": 19311984,
+   "process_peak": 125415424
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 134217728,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.23571,
+   "threads_used": 8,
+   "tracked_peak": 90620288,
+   "spilled": 13973664,
+   "process_peak": 128913408
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 134217728,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.250153,
+   "threads_used": 8,
+   "tracked_peak": 90803392,
+   "spilled": 12387712,
+   "process_peak": 127336448
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 134217728,
+   "status": "ok",
+   "process_peak": 159363072,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 134217728,
+   "status": "ok",
+   "process_peak": 158519296,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 134217728,
+   "status": "ok",
+   "process_peak": 160661504,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 134217728,
+   "status": "ok",
+   "process_peak": 162512896,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 134217728,
+   "status": "ok",
+   "process_peak": 159633408,
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 134217728,
+   "status": "ok",
+   "process_peak": 140222464,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 134217728,
+   "status": "ok",
+   "process_peak": 140521472,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 134217728,
+   "status": "ok",
+   "process_peak": 139264000,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 134217728,
+   "status": "ok",
+   "process_peak": 140374016,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 134217728,
+   "status": "ok",
+   "process_peak": 140238848,
+   "threads": 1
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 67108864,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.372116,
+   "threads_used": 4,
+   "tracked_peak": 48386688,
+   "spilled": 50644768,
+   "process_peak": 78041088
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 67108864,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.394349,
+   "threads_used": 4,
+   "tracked_peak": 48570048,
+   "spilled": 46622040,
+   "process_peak": 75608064
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 67108864,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.386206,
+   "threads_used": 4,
+   "tracked_peak": 48570304,
+   "spilled": 46280576,
+   "process_peak": 76021760
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 67108864,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.402709,
+   "threads_used": 4,
+   "tracked_peak": 48468672,
+   "spilled": 45493288,
+   "process_peak": 78475264
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 67108864,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.405328,
+   "threads_used": 4,
+   "tracked_peak": 48656512,
+   "spilled": 47417168,
+   "process_peak": 77242368
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 67108864,
+   "status": "out of memory",
+   "process_peak": 133632000,
+   "message": "Out of Memory Error: failed to allocate data of size 1.0 MiB (63.3 MiB/64.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 67108864,
+   "status": "out of memory",
+   "process_peak": 135307264,
+   "message": "Out of Memory Error: failed to allocate data of size 512.0 KiB (63.9 MiB/64.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 67108864,
+   "status": "out of memory",
+   "process_peak": 138891264,
+   "message": "Out of Memory Error: failed to allocate data of size 1.0 MiB (63.9 MiB/64.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 67108864,
+   "status": "out of memory",
+   "process_peak": 127791104,
+   "message": "Out of Memory Error: failed to allocate data of size 1.0 MiB (63.8 MiB/64.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 67108864,
+   "status": "out of memory",
+   "process_peak": 130506752,
+   "message": "Out of Memory Error: failed to allocate data of size 1.0 MiB (64.8 MiB/64.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 67108864,
+   "status": "ok",
+   "process_peak": 121466880,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 67108864,
+   "status": "ok",
+   "process_peak": 121290752,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 67108864,
+   "status": "ok",
+   "process_peak": 121237504,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 67108864,
+   "status": "ok",
+   "process_peak": 121028608,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 67108864,
+   "status": "ok",
+   "process_peak": 117760000,
+   "threads": 1
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 33554432,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.670801,
+   "threads_used": 2,
+   "tracked_peak": 24642752,
+   "spilled": 60352016,
+   "process_peak": 45285376
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 33554432,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.663551,
+   "threads_used": 2,
+   "tracked_peak": 24674752,
+   "spilled": 60712496,
+   "process_peak": 45244416
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 33554432,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.683114,
+   "threads_used": 2,
+   "tracked_peak": 24707072,
+   "spilled": 61603224,
+   "process_peak": 46313472
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 33554432,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.711151,
+   "threads_used": 2,
+   "tracked_peak": 24682944,
+   "spilled": 63372792,
+   "process_peak": 45199360
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 33554432,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 0.684983,
+   "threads_used": 2,
+   "tracked_peak": 24642496,
+   "spilled": 65744072,
+   "process_peak": 45895680
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 33554432,
+   "status": "out of memory",
+   "process_peak": 72933376,
+   "message": "Out of Memory Error: could not allocate block of size 256.0 KiB (31.9 MiB/32.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 33554432,
+   "status": "out of memory",
+   "process_peak": 71794688,
+   "message": "Out of Memory Error: could not allocate block of size 256.0 KiB (32.0 MiB/32.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 33554432,
+   "status": "out of memory",
+   "process_peak": 70852608,
+   "message": "Out of Memory Error: could not allocate block of size 256.0 KiB (32.0 MiB/32.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 33554432,
+   "status": "out of memory",
+   "process_peak": 71348224,
+   "message": "Out of Memory Error: could not allocate block of size 256.0 KiB (31.9 MiB/32.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 33554432,
+   "status": "out of memory",
+   "process_peak": 70713344,
+   "message": "Out of Memory Error: could not allocate block of size 256.0 KiB (32.0 MiB/32.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 33554432,
+   "status": "ok",
+   "process_peak": 84197376,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 33554432,
+   "status": "ok",
+   "process_peak": 84869120,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 33554432,
+   "status": "ok",
+   "process_peak": 84262912,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 33554432,
+   "status": "ok",
+   "process_peak": 84795392,
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 33554432,
+   "status": "ok",
+   "process_peak": 84594688,
+   "threads": 1
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 16777216,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 1.34973,
+   "threads_used": 1,
+   "tracked_peak": 12460352,
+   "spilled": 72114592,
+   "process_peak": 30842880
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 16777216,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 1.3531,
+   "threads_used": 1,
+   "tracked_peak": 12460352,
+   "spilled": 72114592,
+   "process_peak": 31338496
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 16777216,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 1.373,
+   "threads_used": 1,
+   "tracked_peak": 12460352,
+   "spilled": 72114592,
+   "process_peak": 31268864
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 16777216,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 1.32579,
+   "threads_used": 1,
+   "tracked_peak": 12460352,
+   "spilled": 72114592,
+   "process_peak": 30846976
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 16777216,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 1.31351,
+   "threads_used": 1,
+   "tracked_peak": 12460352,
+   "spilled": 72114592,
+   "process_peak": 30814208
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 16777216,
+   "status": "out of memory",
+   "process_peak": 65527808,
+   "message": "Out of Memory Error: failed to allocate data of size 256.0 KiB (15.8 MiB/16.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 16777216,
+   "status": "out of memory",
+   "process_peak": 63483904,
+   "message": "Out of Memory Error: failed to allocate data of size 256.0 KiB (15.8 MiB/16.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 16777216,
+   "status": "out of memory",
+   "process_peak": 64503808,
+   "message": "Out of Memory Error: failed to allocate data of size 1.0 MiB (15.1 MiB/16.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 16777216,
+   "status": "out of memory",
+   "process_peak": 65654784,
+   "message": "Out of Memory Error: failed to allocate data of size 256.0 KiB (15.8 MiB/16.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 16777216,
+   "status": "out of memory",
+   "process_peak": 64307200,
+   "message": "Out of Memory Error: failed to allocate data of size 1.0 MiB (15.1 MiB/16.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 16777216,
+   "status": "out of memory",
+   "process_peak": 60952576,
+   "message": "Out of Memory Error: could not allocate block of size 256.0 KiB (15.9 MiB/16.0 MiB used)",
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 16777216,
+   "status": "out of memory",
+   "process_peak": 60743680,
+   "message": "Out of Memory Error: could not allocate block of size 256.0 KiB (15.9 MiB/16.0 MiB used)",
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 16777216,
+   "status": "out of memory",
+   "process_peak": 60809216,
+   "message": "Out of Memory Error: could not allocate block of size 256.0 KiB (15.9 MiB/16.0 MiB used)",
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 16777216,
+   "status": "out of memory",
+   "process_peak": 60682240,
+   "message": "Out of Memory Error: could not allocate block of size 256.0 KiB (15.9 MiB/16.0 MiB used)",
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 16777216,
+   "status": "out of memory",
+   "process_peak": 61374464,
+   "message": "Out of Memory Error: could not allocate block of size 256.0 KiB (15.9 MiB/16.0 MiB used)",
+   "threads": 1
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 8388608,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 1.77689,
+   "threads_used": 1,
+   "tracked_peak": 6749328,
+   "spilled": 128409728,
+   "process_peak": 21823488
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 8388608,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 1.76997,
+   "threads_used": 1,
+   "tracked_peak": 6749328,
+   "spilled": 128409728,
+   "process_peak": 22130688
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 8388608,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 1.78081,
+   "threads_used": 1,
+   "tracked_peak": 6749328,
+   "spilled": 128409728,
+   "process_peak": 21938176
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 8388608,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 1.79815,
+   "threads_used": 1,
+   "tracked_peak": 6749328,
+   "spilled": 128409728,
+   "process_peak": 22388736
+  },
+  {
+   "engine": "cerberus",
+   "query": "q18",
+   "limit": 8388608,
+   "threads": 8,
+   "status": "ok",
+   "seconds": 1.81066,
+   "threads_used": 1,
+   "tracked_peak": 6749328,
+   "spilled": 128409728,
+   "process_peak": 21590016
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 8388608,
+   "status": "out of memory",
+   "process_peak": 57348096,
+   "message": "Out of Memory Error: failed to allocate data of size 256.0 KiB (8.9 MiB/8.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 8388608,
+   "status": "out of memory",
+   "process_peak": 57659392,
+   "message": "Out of Memory Error: failed to allocate data of size 1.0 MiB (7.1 MiB/8.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 8388608,
+   "status": "out of memory",
+   "process_peak": 59195392,
+   "message": "Out of Memory Error: failed to allocate data of size 1.0 MiB (7.3 MiB/8.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 8388608,
+   "status": "out of memory",
+   "process_peak": 57266176,
+   "message": "Out of Memory Error: failed to allocate data of size 1.0 MiB (7.6 MiB/8.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 8388608,
+   "status": "out of memory",
+   "process_peak": 59011072,
+   "message": "Out of Memory Error: failed to allocate data of size 1.0 MiB (7.9 MiB/8.0 MiB used)",
+   "threads": 8
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 8388608,
+   "status": "out of memory",
+   "process_peak": 57442304,
+   "message": "Out of Memory Error: failed to allocate data of size 4.0 MiB (7.4 MiB/8.0 MiB used)",
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 8388608,
+   "status": "out of memory",
+   "process_peak": 57847808,
+   "message": "Out of Memory Error: failed to allocate data of size 4.0 MiB (7.4 MiB/8.0 MiB used)",
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 8388608,
+   "status": "out of memory",
+   "process_peak": 57556992,
+   "message": "Out of Memory Error: failed to allocate data of size 4.0 MiB (7.4 MiB/8.0 MiB used)",
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 8388608,
+   "status": "out of memory",
+   "process_peak": 57454592,
+   "message": "Out of Memory Error: failed to allocate data of size 4.0 MiB (7.4 MiB/8.0 MiB used)",
+   "threads": 1
+  },
+  {
+   "engine": "duckdb",
+   "query": "q18",
+   "limit": 8388608,
+   "status": "out of memory",
+   "process_peak": 57819136,
+   "message": "Out of Memory Error: failed to allocate data of size 4.0 MiB (7.4 MiB/8.0 MiB used)",
+   "threads": 1
+  }
+ ]
+}
