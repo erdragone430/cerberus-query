@@ -59,3 +59,22 @@ TEST_CASE("vector: double order") {
   CHECK(compare_double(-1, nan) < 0);
   CHECK(compare_double(-0.0, 0.0) == 0);
 }
+
+TEST_CASE("vector: short strings") {
+  const std::string text = "\xff" "a\0\x80" "bcdefghij";
+  const std::string all(text.data(), 13);
+  for (size_t n = 0; n <= 8; ++n) {
+    uint64_t expected = 0;
+    std::memcpy(&expected, all.data(), n);
+    CHECK(load_short(all.data(), n) == expected);
+  }
+  for (size_t n = 0; n <= 12; ++n) {
+    CHECK(values_equal(std::string_view(all).substr(0, n), std::string_view(std::string(all, 0, n))));
+    CHECK_FALSE(values_equal(std::string_view(all).substr(0, n), std::string_view(all).substr(0, n + 1)));
+    for (size_t i = 0; i < n; ++i) {
+      std::string other(all, 0, n);
+      other[i] ^= 1;
+      CHECK_FALSE(values_equal(std::string_view(all).substr(0, n), std::string_view(other)));
+    }
+  }
+}

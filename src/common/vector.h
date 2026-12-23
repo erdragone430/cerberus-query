@@ -127,8 +127,26 @@ inline int compare_double(double a, double b) {
   return static_cast<int>(a != a) - static_cast<int>(b != b);
 }
 
+// The n <= 8 bytes at p, zero-extended. Keys are often short strings, and a
+// memcpy or memcmp of variable length is a function call for each.
+inline uint64_t load_short(const char* p, size_t n) {
+  if (n >= 4) {
+    uint32_t low, high;
+    std::memcpy(&low, p, 4);
+    std::memcpy(&high, p + n - 4, 4);
+    return low | static_cast<uint64_t>(high) << (8 * (n - 4));
+  }
+  if (n == 0) return 0;
+  const auto byte = [p](size_t i) { return static_cast<uint64_t>(static_cast<uint8_t>(p[i])) << (8 * i); };
+  return byte(0) | byte(n / 2) | byte(n - 1);
+}
+
 template <class T>
 inline bool values_equal(const T& a, const T& b) {
+  if constexpr (std::is_same_v<T, string_view>) {
+    if (a.size() != b.size()) return false;
+    return a.size() <= 8 ? load_short(a.data(), a.size()) == load_short(b.data(), b.size()) : a == b;
+  }
   if constexpr (std::is_same_v<T, double>) return compare_double(a, b) == 0;
   else return a == b;
 }

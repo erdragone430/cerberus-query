@@ -25,11 +25,7 @@ inline uint64_t hash_value(string_view v) {
     std::memcpy(&w, p, 8);
     h = mix(h ^ w, kHashMul);
   }
-  if (n > 0) {
-    w = 0;
-    std::memcpy(&w, p, n);
-    h = mix(h ^ w, kHashMul);
-  }
+  if (n > 0) h = mix(h ^ load_short(p, n), kHashMul);
   return h;
 }
 inline uint64_t hash_value(double v) {

@@ -56,6 +56,7 @@ import sys, time, json, duckdb
 data, sql, threads, limit, temp = sys.argv[1:]
 c = duckdb.connect(config={"threads": int(threads), "temp_directory": temp, **({"memory_limit": limit} if limit != "0" else {})})
 c.execute("SET preserve_insertion_order = false")
+c.execute("SET enable_progress_bar = false")
 for t in ("customer", "lineitem", "nation", "orders", "region", "supplier"):
     c.execute(f"CREATE VIEW {t} AS SELECT * FROM '{data}/{t}.parquet'")
 start = time.perf_counter()
@@ -146,7 +147,10 @@ class Bench:
 
     def limits(self):
         limits = [0, 64 * MB, 8 * MB] if self.args.quick else [0] + [m * MB for m in (1024, 512, 256, 128, 64, 32, 16, 8)]
-        return [r for m in limits for e in ("cerberus", "duckdb") for r in self.repeat(e, "q18", self.args.threads, limit=m)]
+        # The engine uses fewer threads when memory is short. DuckDB leaves that
+        # to the user, so it also runs with one.
+        engines = [("cerberus", self.args.threads), ("duckdb", self.args.threads), ("duckdb", 1)]
+        return [r for m in limits for e, n in engines for r in self.repeat(e, "q18", n, limit=m)]
 
     def rules(self):
         out = []

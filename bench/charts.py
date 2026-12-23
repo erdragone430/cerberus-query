@@ -70,6 +70,14 @@ def setup(env, extra=""):
     return f'Derived from TPC-H ({env["data"].removeprefix("tpch-")}, {size:.0f} MiB of Parquet) · {env["cpu"].split(" @")[0]}{extra}'
 
 
+def busy(svg, env):
+    """Says so if other programs were using the machine."""
+    load = env["load_average_before"]
+    if load > 2:
+        svg.text(24, svg.height - 12, f"Measured while other programs kept the machine busy (load average {load:.0f} before the run), so times are too long and noisy for both engines.",
+                 size=11, soft=True)
+
+
 def seconds(s):
     return f"{s:.1f} s" if s >= 9.95 else f"{s:.2f} s"
 
@@ -94,19 +102,20 @@ def number(v):
 
 def limits(theme, data, out):
     env, runs = data["environment"], data["runs"]
-    points = grouped(runs, lambda r: (r["engine"], r["limit"]))
+    points = grouped(runs, lambda r: (r["engine"], r["threads"], r["limit"]))
+    series = list(dict.fromkeys(k[:2] for k in points))  # the engine first
     xs = sorted({r["limit"] for r in runs}, key=lambda m: m or math.inf, reverse=True)
     name = lambda m: f"{m // MB} MiB" if m else "none"
-    completed = {e: [m for m in xs if all(r["status"] == "ok" for r in points[e, m])] for e in ("cerberus", "duckdb")}
-    lowest = {e: name(min((m for m in completed[e] if m), default=0)) for e in completed}
-    first_failure = next((m for m in xs if m not in completed["duckdb"]), None)
-    if completed["cerberus"] == xs and first_failure is not None:
-        takeaway = f"Q18 completes at every limit down to {lowest['cerberus']}; DuckDB runs out of memory from {name(first_failure)} on"
+    label = lambda s: ("cerberus-query" if s[0] == "cerberus" else "DuckDB " + env["duckdb"]) + (", 1 thread" if s[1] == 1 else f", {s[1]} threads")
+    done = {s: [m for m in xs if all(r["status"] == "ok" for r in points[(*s, m)])] for s in series}
+    lowest = {s: min((m for m in done[s] if m), default=0) for s in series}
+    ours, best = lowest[series[0]], min(lowest[s] for s in series[1:])
+    if ours < best:
+        takeaway = f"TPC-H Q18 completes with {name(ours)}; DuckDB needs {name(best)}"
     else:
-        takeaway = f"Smallest limit at which Q18 completes: {lowest['cerberus']} here, {lowest['duckdb']} in DuckDB"
-    failures = [e for e in completed if len(completed[e]) < len(xs)]
-    svg = Svg(theme, 460, takeaway, setup(env, f' · {runs[0]["threads"]} threads · median and range of {env["repeat"]} warm run{"s" * (env["repeat"] > 1)}'))
-    left, right, top, bottom = 90, WIDTH - 30, 120, 350
+        takeaway = f"TPC-H Q18 completes with {name(ours)}, in DuckDB with {name(best)}"
+    svg = Svg(theme, 505, takeaway, setup(env, f' · median and range of {env["repeat"]} warm run{"s" * (env["repeat"] > 1)}'))
+    left, right, top, bottom = 170, WIDTH - 30, 110, 340
     times = [r["seconds"] for r in runs if r["status"] == "ok"]
     low, high = 10 ** math.floor(math.log10(min(times))), max(times) * 1.15
     y = lambda s: bottom - (bottom - top) * math.log(s / low) / math.log(high / low)
@@ -118,28 +127,27 @@ def limits(theme, data, out):
     svg.line(left, bottom, right, bottom, svg.t["axis"])
     for i, m in enumerate(xs):
         svg.text(x(i), bottom + 20, name(m), "middle", soft=True)
-    for e in failures:
-        svg.text(left + 10, bottom + (54 if e == "cerberus" else 76), "cerberus fails" if e == "cerberus" else "DuckDB fails", "end", soft=True)
-    svg.text((left + right) / 2, bottom + 94, "memory limit (time on a logarithmic scale)", "middle", soft=True)
-    svg.legend(left, 82, ["cerberus-query", "DuckDB " + env["duckdb"]], svg.t["series"])
-    svg.cross(left + 270, 78)
-    svg.text(left + 282, 82, "out of memory")
-    for e, color in zip(("cerberus", "duckdb"), svg.t["series"]):
+    svg.text((left + right) / 2, bottom + 40, "memory limit (time on a logarithmic scale)", "middle", soft=True)
+    svg.legend(24, 82, [label(s) for s in series], svg.t["series"])
+    svg.cross(WIDTH - 126, 78)
+    svg.text(WIDTH - 114, 82, "out of memory")
+    for k, (s, color) in enumerate(zip(series, svg.t["series"])):
+        row = bottom + 66 + 20 * k
+        svg.text(left - 8, row + 4, label(s), "end", soft=True)
         line = []
         for i, m in enumerate(xs):
-            if m in completed[e]:
-                s = [r["seconds"] for r in points[e, m]]
-                svg.line(x(i), y(min(s)), x(i), y(max(s)), color, 1.5)
-                line.append((x(i), y(median(s))))
-            else:
-                svg.cross(x(i), bottom + (50 if e == "cerberus" else 72))
+            if m not in done[s]:
+                svg.cross(x(i), row)
+                continue
+            t = [r["seconds"] for r in points[(*s, m)]]
+            svg.text(x(i), row + 4, seconds(median(t)), "middle", size=11)
+            svg.line(x(i), y(min(t)), x(i), y(max(t)), color, 1.5)
+            line.append((x(i), y(median(t))))
         if line:
             svg.path(line, color)
         for p in line:
             svg.dot(*p, color)
-        if line:
-            last = median(r["seconds"] for r in points[e, completed[e][-1]])
-            svg.text(line[-1][0], line[-1][1] + (-12 if e == "cerberus" else 20), seconds(last), "middle")
+    busy(svg, env)
     svg.save(out)
 
 
@@ -183,7 +191,7 @@ def trace(theme, data, out):
     peak = run["tracked_peak"] / MB
     base = s[0]["process"] / MB
     takeaway = f"Q18 under a {limit:.0f} MiB limit: tracked memory peaks at {peak:.1f} MiB while {run['spilled'] / MB:.0f} MiB go to disk"
-    svg = Svg(theme, 520, takeaway, setup(env, f' · {run["threads_used"]} threads · sampled every 2 ms'))
+    svg = Svg(theme, 535, takeaway, setup(env, f' · {run["threads_used"]} threads · sampled every 2 ms'))
     left, right = 70, WIDTH - 30
     end = max(s[-1]["seconds"], 1e-3)
     x = lambda t: left + (right - left) * t / end
@@ -210,6 +218,7 @@ def trace(theme, data, out):
         if tick <= end:
             svg.text(x(tick), 470, number(round(tick, 6)), "middle", soft=True)
     svg.text((left + right) / 2, 492, f"seconds. The process starts at {base:.0f} MiB: program, libraries and Parquet metadata, which the limit does not cover.", "middle", soft=True)
+    busy(svg, env)
     svg.save(out)
 
 
@@ -222,7 +231,7 @@ def rules(theme, data, out):
     worst = max(single, key=single.get)
     takeaway = (f"Q5 without the optimizer takes {mid['all rules off'] / on:.1f}× as long; "
                 f"{worst.removeprefix('without ').replace('_', ' ')} alone accounts for {single[worst] / on:.1f}×")
-    svg = Svg(theme, 330, takeaway, setup(env, f' · {runs[0]["threads"]} threads · median and range of {env["repeat"]} warm run{"s" * (env["repeat"] > 1)}'))
+    svg = Svg(theme, 345, takeaway, setup(env, f' · {runs[0]["threads"]} threads · median and range of {env["repeat"]} warm run{"s" * (env["repeat"] > 1)}'))
     left, right, top = 200, WIDTH - 90, 84
     ticks = ticks_to(max(r["seconds"] for r in runs))
     x = lambda v: left + (right - left) * v / ticks[-1]
@@ -238,6 +247,7 @@ def rules(theme, data, out):
         lo, hi = min(r["seconds"] for r in rs), max(r["seconds"] for r in rs)
         svg.line(x(lo), y + 9, x(hi), y + 9, svg.t["ink"], 1.5)
         svg.text(x(max(hi, mid[name])) + 8, y + 13, seconds(mid[name]))
+    busy(svg, env)
     svg.save(out)
 
 
@@ -252,7 +262,7 @@ def threads(theme, data, out):
     at = max(n for n in counts if n <= cores)
     lo, hi = min(speedup[q][at] for q in queries), max(speedup[q][at] for q in queries)
     takeaway = f"{at} cores make the queries {lo:.1f} to {hi:.1f} times as fast as one"
-    svg = Svg(theme, 460, takeaway, setup(env, f' · median of {env["repeat"]} warm run{"s" * (env["repeat"] > 1)} · no memory limit'))
+    svg = Svg(theme, 475, takeaway, setup(env, f' · median of {env["repeat"]} warm run{"s" * (env["repeat"] > 1)} · no memory limit'))
     left, right, top, bottom = 60, WIDTH - 70, 110, 390
     ticks = ticks_to(max(max(max(s.values()) for s in speedup.values()), cores), 6)
     x = lambda n: left + (right - left) * (n - 1) / max(counts[-1] - 1, 1)
@@ -278,6 +288,7 @@ def threads(theme, data, out):
         label = min(at_y, label - 15)
         svg.line(right + 7, at_y, right + 20, label, svg.t["axis"])
         svg.text(right + 23, label + 4, q.upper())
+    busy(svg, env)
     svg.save(out)
 
 
