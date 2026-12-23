@@ -88,6 +88,13 @@ endforeach()
 file(GLOB regressions CONFIGURE_DEPENDS tests/regressions/*.sql)
 add_test(NAME regressions COMMAND fuzz --replay ${regressions})
 
+# DuckDB fails in the first case after it lost a LIMIT. In the second it loses
+# one again, which the fuzzer notices only if it turned the optimizer back on.
+add_test(NAME fuzz_restores_optimizer COMMAND fuzz --replay ${CMAKE_SOURCE_DIR}/tests/duckdb_overflow_without_optimizer.sql
+                                              ${CMAKE_SOURCE_DIR}/tests/regressions/duckdb_loses_limit.sql)
+set_tests_properties(fuzz_restores_optimizer PROPERTIES PASS_REGULAR_EXPRESSION
+                     " 0 cases skipped.* 0 failures.*DuckDB ignored a LIMIT 2 times, 1 of them without another answer to compare with")
+
 # Seeds whose joins have billions of rows and more before a filter applies. The
 # fuzzer has to notice and skip them, or the case never ends.
 foreach(seed 200000340 200000535 200001098 200003311)

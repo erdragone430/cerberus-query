@@ -16,7 +16,8 @@ struct Totals {
   uint64_t nonempty = 0;         // of these, with at least one result row
   uint64_t skipped = 0;          // cases DuckDB rejects (overflow) or that are too large
   uint64_t engine_overflow = 0;  // runs both sides end in a numeric error, or ours alone
-  uint64_t reference_errors = 0;  // cases where DuckDB ignored a LIMIT
+  uint64_t lost_limits = 0;      // cases where DuckDB ignored a LIMIT, so that its plain plan was asked
+  uint64_t lost_limits_unchecked = 0;  // of these, cases where that plan failed: nothing was compared
   uint64_t limited = 0;          // runs with a memory limit
   uint64_t spilled = 0;          // runs that wrote to disk and completed
   uint64_t out_of_memory = 0;    // runs that ended in a clean out-of-memory error

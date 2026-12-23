@@ -49,6 +49,14 @@ int usage() {
 }
 
 // Every setting for every case. A limit of 1 is the least the query accepts.
+void print_totals(const cq::fuzz::Totals& totals, uint64_t failures) {
+  std::cout << totals.cases << " cases, " << totals.runs << " runs compared (" << totals.nonempty << " with rows), " << totals.skipped
+            << " cases skipped, " << totals.engine_overflow << " runs ended in overflow, " << failures << " failures\n"
+            << totals.limited << " runs had a memory limit; " << totals.spilled << " spilled and completed, " << totals.out_of_memory
+            << " ended out of memory, " << totals.io_errors << " in an injected I/O error; DuckDB ignored a LIMIT " << totals.lost_limits << " times, "
+            << totals.lost_limits_unchecked << " of them without another answer to compare with" << std::endl;
+}
+
 int run_matrix(cq::fuzz::Runner& runner, uint64_t seed, uint64_t cases, const std::string& path) {
   std::ofstream out(path);
   out << "threads,limit,batch_size,queries,mismatches,out_of_memory,spilled\n";
@@ -143,6 +151,7 @@ int main(int argc, char** argv) {
       std::cout << path << ": " << message << std::endl;
     }
     std::filesystem::remove_all(directory);
+    print_totals(totals, static_cast<uint64_t>(failed));
     return failed == 0 ? 0 : 1;
   }
   std::cout << "first seed " << seed << std::endl;
@@ -178,9 +187,6 @@ int main(int argc, char** argv) {
     }
   }
   std::filesystem::remove_all(directory);
-  std::cout << totals.cases << " cases, " << totals.runs << " runs compared (" << totals.nonempty << " with rows), " << totals.skipped
-            << " cases skipped, " << totals.engine_overflow << " runs ended in overflow, " << failures << " failures\n"
-            << totals.limited << " runs had a memory limit; " << totals.spilled << " spilled and completed, " << totals.out_of_memory
-            << " ended out of memory, " << totals.io_errors << " in an injected I/O error; DuckDB ignored a LIMIT " << totals.reference_errors << " times" << std::endl;
+  print_totals(totals, failures);
   return failures == 0 ? 0 : 1;
 }

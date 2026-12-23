@@ -90,15 +90,22 @@ std::optional<Failure> Runner::check(const std::vector<std::pair<std::string, st
   fs::create_directories(spill);
   ++totals.cases;
   ref::Rows expected;
+  bool lost_limit = false;
   try {
     expected = db_.query(sql);
     // DuckDB 2.0.1 sometimes loses the LIMIT above a left join with an empty
     // side. More rows than the limit are certainly wrong: ask its plain plan.
     const size_t limit = sql.rfind(" LIMIT ");
     if (limit != std::string::npos && expected.size() > std::stoull(sql.substr(limit + 7))) {
-      ++totals.reference_errors;
+      lost_limit = true;
+      ++totals.lost_limits;
       db_.run("PRAGMA disable_optimizer");
-      expected = db_.query(sql);
+      try {
+        expected = db_.query(sql);
+      } catch (...) {
+        db_.run("PRAGMA enable_optimizer");
+        throw;
+      }
       db_.run("PRAGMA enable_optimizer");
     }
   } catch (const std::exception& e) {
@@ -106,7 +113,7 @@ std::optional<Failure> Runner::check(const std::vector<std::pair<std::string, st
     // Overflow is data-dependent and may be raised for rows we never evaluate.
     if (message.find("Out of Range") != std::string::npos || message.find("Conversion Error") != std::string::npos ||
         message.find("verflow") != std::string::npos) {
-      ++totals.skipped;
+      ++(lost_limit ? totals.lost_limits_unchecked : totals.skipped);
       return std::nullopt;
     }
     return Failure{"generator", "DuckDB rejects the query: " + message, configs.empty() ? QueryConfig{} : configs[0]};
