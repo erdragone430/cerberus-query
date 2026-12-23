@@ -18,6 +18,9 @@ jobs:
         with:
           path: .deps
           key: deps-${{ matrix.preset == 'tsan' && 'tsan' || 'release' }}-${{ hashFiles('scripts/build_deps.sh') }}
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: 0.12.13
       - run: sudo apt-get update && sudo apt-get install -y g++-13=13.3.0-6ubuntu2~24.04.2 cmake make curl
       - run: scripts/ci.sh ${{ matrix.preset }}
 
@@ -29,7 +32,10 @@ jobs:
         with:
           path: .deps
           key: deps-release-${{ hashFiles('scripts/build_deps.sh') }}
-      - run: sudo apt-get update && sudo apt-get install -y g++-13=13.3.0-6ubuntu2~24.04.2 cmake make curl python3-venv
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: 0.12.13
+      - run: sudo apt-get update && sudo apt-get install -y g++-13=13.3.0-6ubuntu2~24.04.2 cmake make curl
       - run: ./reproduce.sh --quick
       - uses: actions/upload-artifact@v4
         with:
@@ -45,6 +51,9 @@ jobs:
         with:
           path: .deps
           key: deps-release-${{ hashFiles('scripts/build_deps.sh') }}
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: 0.12.13
       - run: sudo apt-get update && sudo apt-get install -y g++-13=13.3.0-6ubuntu2~24.04.2 cmake make curl
       - run: scripts/ci.sh release
       - run: build/release/fuzz --seconds 7200 --save fuzz-failures

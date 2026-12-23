@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Compares the peak memory of the real process with the memory limit.
 
 usage: check_rss.py <cerberus binary> <data directory>

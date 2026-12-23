@@ -1,0 +1,12 @@
+# The Python side: the benchmark and chart scripts, and one test. Run them with
+# `uv run --locked`; uv fetches this Python and these packages by checksum.
+[project]
+name = "cerberus-query-scripts"
+version = "0"
+requires-python = "==3.12.14"
+dependencies = ["duckdb==2.0.1"] # as in scripts/build_deps.sh and bench/run.py
+
+[tool.uv]
+package = false
+python-preference = "only-managed"
+required-version = ">=0.12.13"

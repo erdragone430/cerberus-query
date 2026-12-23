@@ -1,7 +1,6 @@
-#!/usr/bin/env python3
 """Runs the benchmarks and writes raw results to bench/results/<experiment>.json.
 
-usage: run.py [--data DIR] [--results DIR] [--repeat N] [--threads N] [--quick] [experiment...]
+usage: uv run --locked bench/run.py [--data DIR] [--results DIR] [--repeat N] [--threads N] [--quick] [experiment...]
 
 Experiments: queries, limits, rules, threads, trace, profile, memory,
 matrix (default: all).

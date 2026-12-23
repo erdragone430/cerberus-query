@@ -9,9 +9,11 @@
 !docs/charts
 !fuzz
 !include
+!pyproject.toml
 !reproduce.sh
 !scripts
 !src
 !tests
 !tools
+!uv.lock
 **/__pycache__

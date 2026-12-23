@@ -33,7 +33,7 @@ $ build/release/cerberus --data data/tpch-sf0.3 --memory-limit 8MB --threads 2 \
 </picture>
 
 - A fuzzer makes a random database and query from one number, runs it with random threads, limits, batch sizes, optimizer rules and injected disk errors, and compares with DuckDB. `build/release/fuzz --seed N` repeats a case; failures shrink to a script. The scripts of past failures are in [tests/regressions](tests/regressions).
-- The last long run (4 × 9 minutes, `--seconds 540`, seeds from 610000000, 620000000, 630000000 and 640000000) compared 19,047 runs of 7,347 cases and found no difference. 14,116 had a memory limit: 3,047 of them spilled and completed, 1,070 (7.6%) ended in a clean out-of-memory error.
+- The last long run, on commit `05b4853` (4 × 9 minutes, `--seconds 540`, seeds from 610000000, 620000000, 630000000 and 640000000) compared 19,047 runs of 7,347 cases and found no difference. 14,116 had a memory limit: 3,047 of them spilled and completed, 1,070 (7.6%) ended in a clean out-of-memory error.
 - Every query states the least memory it needs. The fuzzer fails if one runs out of memory above that.
 - The tests refuse the nth memory reservation and break the nth byte written to disk, and expect the right result or a clean error, with no memory and no file left behind.
 - Everything also runs with AddressSanitizer, UndefinedBehaviorSanitizer and ThreadSanitizer: `scripts/ci.sh release|asan|tsan`.
@@ -67,7 +67,24 @@ The numbers behind the charts are in [bench/results](bench/results), with hardwa
 
 ## Build
 
-Linux on x86-64 with AVX2, GCC 13 and CMake 3.28, or `docker build .`, which has them.
+Linux on x86-64 with AVX2, and 3 GB of free disk space. On Ubuntu 24.04:
+
+```
+sudo apt-get update && sudo apt-get install -y g++ cmake make curl git ca-certificates
+curl -LsSf https://astral.sh/uv/install.sh | sh      # uv 0.12.13 or newer; open a new shell afterwards
+```
+
+Elsewhere, GCC 13 and CMake 3.28 or newer; only GCC 13 is tested. `./reproduce.sh` first checks all of this and lists what is missing; it installs nothing on the system. The dependencies go into `.deps`, and [uv](https://docs.astral.sh/uv/) fetches the Python and DuckDB versions of [uv.lock](uv.lock) for the benchmark scripts, so the system's Python is not used.
+
+Or with Docker alone, which has everything:
+
+```
+docker build -t cerberus-query .                     # builds and runs the tests
+docker run --name cerberus cerberus-query ./reproduce.sh
+docker cp cerberus:/src/docs/charts charts           # and /src/bench/results
+```
+
+Step by step, without the benchmarks:
 
 ```
 scripts/build_deps.sh release      # pinned Arrow, DuckDB, libpg_query, doctest; checksums verified

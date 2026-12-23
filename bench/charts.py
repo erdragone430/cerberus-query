@@ -1,7 +1,6 @@
-#!/usr/bin/env python3
 """Draws docs/charts/*.svg from bench/results/*.json, and from nothing else.
 
-usage: charts.py [--results DIR] [--out DIR] [--table]
+usage: uv run --locked bench/charts.py [--results DIR] [--out DIR] [--table]
 
 Each chart is written twice, for light and dark pages. Its first line, the
 takeaway, is computed from the same numbers. --table prints the cold and warm

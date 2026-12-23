@@ -94,4 +94,4 @@ Peak resident memory of Q18 in MiB, median of five runs, as Linux reports it for
 
 ## Repeating it
 
-`./reproduce.sh` measures everything again and redraws the charts. The tables come from `bench/charts.py --table`.
+`./reproduce.sh` measures everything again and redraws the charts. The tables come from `uv run --locked bench/charts.py --table`.
