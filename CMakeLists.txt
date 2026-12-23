@@ -60,6 +60,8 @@ add_test(NAME tpch_data_large COMMAND tpch_gen 0.3 ${CMAKE_SOURCE_DIR}/data/tpch
 set_tests_properties(tpch_data_large PROPERTIES FIXTURES_SETUP tpch_large)
 add_test(NAME tpch_large COMMAND unit_tests "-tc=large:*")
 set_tests_properties(tpch_large PROPERTIES FIXTURES_REQUIRED tpch_large)
+add_test(NAME command_line COMMAND ${CMAKE_SOURCE_DIR}/tests/check_cli.sh $<TARGET_FILE:cerberus_cli> ${CMAKE_SOURCE_DIR}/data/tpch-sf0.01)
+set_tests_properties(command_line PROPERTIES FIXTURES_REQUIRED tpch)
 if(NOT CQ_SANITIZE) # sanitizers use a lot of memory themselves
   add_test(NAME process_memory COMMAND python3 ${CMAKE_SOURCE_DIR}/tests/check_rss.py $<TARGET_FILE:cerberus_cli>
                                        ${CMAKE_SOURCE_DIR}/data/tpch-sf0.3)

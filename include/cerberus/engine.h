@@ -41,7 +41,7 @@ struct QueryConfig {
   uint32_t batch_size = 2048;  // at most; small memory limits reduce both
   uint64_t memory_limit = 0;   // bytes, 0: unlimited
   std::string spill_directory;  // empty: the system's temporary directory
-  std::function<void(const Progress&)> on_progress;  // called every 2 ms from a thread of its own
+  std::function<void(const Progress&)> on_progress;  // called every 2 ms from a thread of its own; must not throw
   FaultInjection faults;
   OptimizerRules rules;
 };

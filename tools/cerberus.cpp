@@ -48,7 +48,10 @@ int main(int argc, char** argv) {
       } else if (arg == "--batch-size") config.batch_size = static_cast<uint32_t>(std::stoul(value()));
       else if (arg == "--threads") config.threads = static_cast<uint32_t>(std::stoul(value()));
       else if (arg == "--memory-limit") config.memory_limit = cq::parse_bytes(value());
-      else if (arg == "--trace") trace.open(value());
+      else if (arg == "--trace") {
+        trace.open(value());
+        if (!trace) throw cq::Error(cq::ErrorKind::Execution, std::string("cannot write ") + argv[i]);
+      }
       else if (arg == "--spill-dir") config.spill_directory = value();
       else if (arg == "--without") {
         const std::string rule = value();
@@ -83,6 +86,7 @@ int main(int argc, char** argv) {
         std::cout << "\n";
       }
     }
+    if (!std::cout.flush() || !trace.flush()) throw cq::Error(cq::ErrorKind::Execution, "cannot write the output");
     std::cerr << r.rows.size() << " rows, " << r.seconds << " s, " << r.threads << " threads, peak memory " << r.peak_memory << " bytes, spilled " << r.spilled_bytes << " bytes\n";
   } catch (const cq::Error& e) {
     std::cerr << "error: " << e.what() << "\n";
