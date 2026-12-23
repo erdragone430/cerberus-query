@@ -15,7 +15,7 @@
 
 ## Memory
 
-- The limit covers all memory whose size depends on data: hash tables, sorted runs, batches, decoded Parquet pages. It does not cover code, libraries, thread stacks, file metadata and the query plan: about 13 MiB on top of the limit ([measured](performance.md#peak-memory-of-the-whole-process)). A test compares the resident memory of the real process with the limit.
+- The limit covers all memory whose size depends on data: hash tables, sorted runs, batches, decoded Parquet pages. It does not cover code, libraries, thread stacks, file metadata and the query plan: up to about 13 MiB on top of the limit ([measured](performance.md#peak-memory-of-the-whole-process)). A test compares the resident memory of the real process with the limit.
 - Every query has a minimum, stated in the error message if the limit is lower. A row group's largest pages dominate it, so files with small pages need less.
 - A single row or group larger than the limit fails with an error that says so.
 - Spill files are not compressed, and need Linux (`O_TMPFILE`, or an unlinked file where the file system lacks it).

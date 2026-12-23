@@ -45,7 +45,7 @@ $ build/release/cerberus --data data/tpch-sf0.3 --memory-limit 8MB --threads 2 \
   <img src="docs/charts/trace-light.svg" alt="Tracked and resident memory and spilled bytes while query 18 runs">
 </picture>
 
-The limit covers the memory of the query. The process itself adds about 13 MiB: with a limit of 8 MiB, query 18 peaks at 21 MiB. [Peak memory at every limit, next to DuckDB](docs/performance.md#peak-memory-of-the-whole-process).
+The limit covers the memory of the query. The process itself adds up to about 13 MiB: with a limit of 8 MiB, query 18 peaks at 20 MiB. [Peak memory at every limit, next to DuckDB](docs/performance.md#peak-memory-of-the-whole-process).
 
 ## Optimizer
 

@@ -1,40 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 345" role="img" aria-label="Q5 without the optimizer takes 15.4× as long; projection pushdown alone accounts for 3.0×" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 345" role="img" aria-label="Q5 without the optimizer takes 22.9× as long; projection pushdown alone accounts for 3.3×" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
 <rect width="800" height="345" fill="#ffffff"/>
-<text x="24.0" y="32.0" text-anchor="start" font-size="16" font-weight="600" fill="#191919">Q5 without the optimizer takes 15.4× as long; projection pushdown alone accounts for 3.0×</text>
+<text x="24.0" y="32.0" text-anchor="start" font-size="16" font-weight="600" fill="#191919">Q5 without the optimizer takes 22.9× as long; projection pushdown alone accounts for 3.3×</text>
 <text x="24.0" y="53.0" text-anchor="start" font-size="12" font-weight="400" fill="#666666">Derived from TPC-H (sf1, 308 MiB of Parquet) · 11th Gen Intel(R) Core(TM) i7-11800H · 8 threads · median and range of 5 warm runs</text>
 <line x1="200.0" y1="84.0" x2="200.0" y2="288.0" stroke="#c2c2c2" stroke-width="1"/>
 <text x="200.0" y="306.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">0 s</text>
 <line x1="327.5" y1="84.0" x2="327.5" y2="288.0" stroke="#e7e7e7" stroke-width="1"/>
-<text x="327.5" y="306.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">2 s</text>
+<text x="327.5" y="306.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">1 s</text>
 <line x1="455.0" y1="84.0" x2="455.0" y2="288.0" stroke="#e7e7e7" stroke-width="1"/>
-<text x="455.0" y="306.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">4 s</text>
+<text x="455.0" y="306.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">2 s</text>
 <line x1="582.5" y1="84.0" x2="582.5" y2="288.0" stroke="#e7e7e7" stroke-width="1"/>
-<text x="582.5" y="306.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">6 s</text>
+<text x="582.5" y="306.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">3 s</text>
 <line x1="710.0" y1="84.0" x2="710.0" y2="288.0" stroke="#e7e7e7" stroke-width="1"/>
-<text x="710.0" y="306.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">8 s</text>
+<text x="710.0" y="306.0" text-anchor="middle" font-size="12" font-weight="400" fill="#666666">4 s</text>
 <text x="190.0" y="105.0" text-anchor="end" font-size="12" font-weight="400" fill="#191919">all rules on</text>
-<path d="M200,92h22.5a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-22.5z" fill="#257de0"/>
-<line x1="223.6" y1="101.0" x2="232.3" y2="101.0" stroke="#191919" stroke-width="1.5"/>
-<text x="240.3" y="105.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">0.42 s</text>
+<path d="M200,92h14.8a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-14.8z" fill="#257de0"/>
+<line x1="215.6" y1="101.0" x2="223.4" y2="101.0" stroke="#191919" stroke-width="1.5"/>
+<text x="231.4" y="105.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">0.15 s</text>
 <text x="190.0" y="139.0" text-anchor="end" font-size="12" font-weight="400" fill="#191919">without filter pushdown</text>
-<path d="M200,126h41.7a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-41.7z" fill="#257de0"/>
-<line x1="242.0" y1="135.0" x2="253.8" y2="135.0" stroke="#191919" stroke-width="1.5"/>
-<text x="261.8" y="139.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">0.72 s</text>
+<path d="M200,126h32.1a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-32.1z" fill="#257de0"/>
+<line x1="233.0" y1="135.0" x2="238.5" y2="135.0" stroke="#191919" stroke-width="1.5"/>
+<text x="246.5" y="139.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">0.28 s</text>
 <text x="190.0" y="173.0" text-anchor="end" font-size="12" font-weight="400" fill="#191919">without projection pushdown</text>
-<path d="M200,160h75.8a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-75.8z" fill="#257de0"/>
-<line x1="267.4" y1="169.0" x2="281.4" y2="169.0" stroke="#191919" stroke-width="1.5"/>
-<text x="289.4" y="173.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">1.25 s</text>
+<path d="M200,160h58.2a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-58.2z" fill="#257de0"/>
+<line x1="261.7" y1="169.0" x2="272.3" y2="169.0" stroke="#191919" stroke-width="1.5"/>
+<text x="280.3" y="173.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">0.49 s</text>
 <text x="190.0" y="207.0" text-anchor="end" font-size="12" font-weight="400" fill="#191919">without row group skipping</text>
-<path d="M200,194h21.0a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-21.0z" fill="#257de0"/>
-<line x1="223.2" y1="203.0" x2="225.8" y2="203.0" stroke="#191919" stroke-width="1.5"/>
-<text x="233.8" y="207.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">0.39 s</text>
+<path d="M200,194h17.0a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-17.0z" fill="#257de0"/>
+<line x1="219.6" y1="203.0" x2="223.7" y2="203.0" stroke="#191919" stroke-width="1.5"/>
+<text x="231.7" y="207.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">0.16 s</text>
 <text x="190.0" y="241.0" text-anchor="end" font-size="12" font-weight="400" fill="#191919">without join order</text>
-<path d="M200,228h72.6a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-72.6z" fill="#257de0"/>
-<line x1="274.5" y1="237.0" x2="280.2" y2="237.0" stroke="#191919" stroke-width="1.5"/>
-<text x="288.2" y="241.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">1.20 s</text>
+<path d="M200,228h50.8a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-50.8z" fill="#257de0"/>
+<line x1="252.4" y1="237.0" x2="256.8" y2="237.0" stroke="#191919" stroke-width="1.5"/>
+<text x="264.8" y="241.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">0.43 s</text>
 <text x="190.0" y="275.0" text-anchor="end" font-size="12" font-weight="400" fill="#191919">all rules off</text>
-<path d="M200,262h404.7a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-404.7z" fill="#257de0"/>
-<line x1="590.5" y1="271.0" x2="640.0" y2="271.0" stroke="#191919" stroke-width="1.5"/>
-<text x="648.0" y="275.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">6.41 s</text>
-<text x="24.0" y="333.0" text-anchor="start" font-size="11" font-weight="400" fill="#666666">Measured while other programs kept the machine busy (load average 22 before the run), so times are too long and noisy.</text>
+<path d="M200,262h426.7a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-426.7z" fill="#257de0"/>
+<line x1="623.1" y1="271.0" x2="635.7" y2="271.0" stroke="#191919" stroke-width="1.5"/>
+<text x="643.7" y="275.0" text-anchor="start" font-size="12" font-weight="400" fill="#191919">3.38 s</text>
 </svg>
