@@ -30,6 +30,10 @@ target_include_directories(cerberus PUBLIC include src)
 target_include_directories(cerberus SYSTEM PUBLIC ${deps}/include)
 target_link_libraries(cerberus PUBLIC Parquet::parquet_static ${deps}/lib/libpg_query.a Threads::Threads)
 
+add_executable(cerberus_cli tools/cerberus.cpp)
+set_target_properties(cerberus_cli PROPERTIES OUTPUT_NAME cerberus)
+target_link_libraries(cerberus_cli cerberus)
+
 add_library(duckdb SHARED IMPORTED)
 set_target_properties(duckdb PROPERTIES IMPORTED_LOCATION ${deps}/lib/libduckdb.so)
 
@@ -50,7 +54,7 @@ add_test(NAME tpch_data COMMAND tpch_gen 0.01 ${CMAKE_SOURCE_DIR}/data/tpch-sf0.
 set_tests_properties(tpch_data PROPERTIES FIXTURES_SETUP tpch)
 
 # One ctest entry per area, so that they run at the same time.
-foreach(area memory types vector expr scan agg tpch)
+foreach(area memory types vector expr scan agg sql tpch)
   add_test(NAME ${area} COMMAND unit_tests "-tc=${area}:*")
   set_tests_properties(${area} PROPERTIES FIXTURES_REQUIRED tpch)
 endforeach()

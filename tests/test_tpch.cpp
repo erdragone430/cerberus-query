@@ -1,4 +1,7 @@
-#include "support/plan.h"
+#include <fstream>
+#include <iterator>
+
+#include "support/pair.h"
 
 using namespace cq;
 using namespace cq::test;
@@ -64,5 +67,25 @@ TEST_CASE("tpch: hand-built Q1") {
                  std::make_unique<AggregateSink>(run.context, state));
     run.pipeline(std::make_unique<AggregateSource>(run.context, state), run.result());
     CHECK(ref::compare(run.rows, expected) == "");
+  }
+}
+
+namespace {
+// The benchmark queries as text, one file each.
+std::string query_text(int number) {
+  std::ifstream in(std::string(CQ_SOURCE_DIR) + "/bench/queries/q" + std::to_string(number) + ".sql");
+  REQUIRE(in.good());
+  return {std::istreambuf_iterator<char>(in), {}};
+}
+}  // namespace
+
+TEST_CASE("tpch: SQL") {
+  Pair p;
+  p.tpch_tables();
+  const std::pair<int, std::vector<ref::OrderKey>> queries[] = {
+      {1, {{0}, {1}}}, {3, {{1, true}, {2}}}, {5, {{1, true}}}, {6, {}}, {18, {{4, true}, {3}}}};
+  for (const auto& [number, order] : queries) {
+    CAPTURE(number);
+    CHECK(p.check(query_text(number), order) == "");
   }
 }

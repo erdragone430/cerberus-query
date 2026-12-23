@@ -1,0 +1,66 @@
+// Command line front end. See usage().
+#include <iostream>
+#include <iterator>
+
+#include "cerberus/engine.h"
+
+namespace {
+
+int usage() {
+  std::cerr << "usage: cerberus [options] [SQL]\n"
+               "Runs one query over Parquet files; reads it from standard input if not given.\n"
+               "  --data DIR          register every DIR/*.parquet as a table (default: .)\n"
+               "  --table NAME=FILE   register one table\n"
+               "  --batch-size N      rows per batch (default: 2048)\n"
+               "  --quiet             print only the statistics\n";
+  return 2;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  std::string sql, data;
+  std::vector<std::pair<std::string, std::string>> tables;
+  cq::QueryConfig config;
+  bool quiet = false;
+  try {
+    for (int i = 1; i < argc; ++i) {
+      const std::string arg = argv[i];
+      auto value = [&]() -> std::string {
+        if (++i >= argc) throw cq::Error(cq::ErrorKind::InvalidSql, arg + " needs a value");
+        return argv[i];
+      };
+      if (arg == "--data") data = value();
+      else if (arg == "--table") {
+        const std::string t = value();
+        const size_t eq = t.find('=');
+        if (eq == std::string::npos) return usage();
+        tables.emplace_back(t.substr(0, eq), t.substr(eq + 1));
+      } else if (arg == "--batch-size") config.batch_size = static_cast<uint32_t>(std::stoul(value()));
+      else if (arg == "--quiet") quiet = true;
+      else if (arg.starts_with("--") || !sql.empty()) return usage();
+      else sql = arg;
+    }
+    if (sql.empty()) sql.assign(std::istreambuf_iterator<char>(std::cin), {});
+
+    cq::Engine engine;
+    if (!data.empty() || tables.empty()) engine.register_directory(data.empty() ? "." : data);
+    for (const auto& [name, file] : tables) engine.register_table(name, file);
+    const cq::QueryResult r = engine.query(sql, config);
+    if (!quiet) {
+      for (size_t c = 0; c < r.columns.size(); ++c) std::cout << (c ? "|" : "") << r.columns[c].name;
+      std::cout << "\n";
+      for (const auto& row : r.rows) {
+        for (size_t c = 0; c < row.size(); ++c) std::cout << (c ? "|" : "") << row[c].to_string();
+        std::cout << "\n";
+      }
+    }
+    std::cerr << r.rows.size() << " rows, " << r.seconds << " s, peak memory " << r.peak_memory << " bytes\n";
+  } catch (const cq::Error& e) {
+    std::cerr << "error: " << e.what() << "\n";
+    return e.kind == cq::ErrorKind::OutOfMemory ? 3 : 1;
+  } catch (const std::exception& e) {
+    std::cerr << "error: " << e.what() << "\n";
+    return 1;
+  }
+}

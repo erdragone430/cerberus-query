@@ -1,0 +1,50 @@
+// Public API: register Parquet files, run SQL.
+#pragma once
+#include <functional>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "cerberus/value.h"
+
+namespace cq {
+
+class ParquetTable;
+
+struct QueryConfig {
+  uint32_t batch_size = 2048;
+};
+
+struct ResultColumn {
+  std::string name;
+  Type type;
+};
+
+struct QueryResult {
+  std::vector<ResultColumn> columns;
+  std::vector<std::vector<Value>> rows;  // empty when a callback was given
+  double seconds = 0;                    // planning and execution
+  uint64_t peak_memory = 0;              // tracked bytes
+};
+
+using RowCallback = std::function<void(const std::vector<Value>&)>;
+
+class Engine {
+ public:
+  Engine();
+  ~Engine();
+
+  void register_table(const std::string& name, const std::string& parquet_path);
+  // Registers every *.parquet file under its file name. Returns their number.
+  size_t register_directory(const std::string& directory);
+
+  // Runs one SELECT or EXPLAIN SELECT. Throws cq::Error. Rows go to `on_row`
+  // as they are produced, or into the result if it is empty.
+  QueryResult query(const std::string& sql, const QueryConfig& config = {}, RowCallback on_row = {}) const;
+
+ private:
+  std::map<std::string, std::shared_ptr<const ParquetTable>> tables_;
+};
+
+}  // namespace cq
